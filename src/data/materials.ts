@@ -36,12 +36,17 @@ export const TALKS: Talk[] = [];
 export type Unit = { numero: number; slug: string; es: string; en: string };
 
 export type Course = {
+  tipo?: "curso" | "taller";
   nombre: string;
-  perfil: string; // course name as it appears in teaching.ts
+  perfil: string; // course name as it appears in teaching.ts (empty for standalone workshops)
   dominio: number; // index of the teaching domain
   descripcion: { es: string; en: string };
   unidades: Unit[];
 };
+
+export function isWorkshop(item: Course | MaterialsCourse): boolean {
+  return ("course" in item ? item.course.tipo : item.tipo) === "taller";
+}
 
 export type ClassDeck = {
   curso: string;
@@ -119,7 +124,7 @@ export async function getCourse(slug: string): Promise<MaterialsCourse | undefin
 /** Teaching course name → its page on /materials, for the courses that already have slides */
 export async function getMaterialsLinks(): Promise<Record<string, string>> {
   const courses = await getMaterials();
-  return Object.fromEntries(courses.filter((c) => c.total > 0).map((c) => [c.course.perfil, `/materials/${c.slug}`]));
+  return Object.fromEntries(courses.filter((c) => c.total > 0 && c.course.perfil).map((c) => [c.course.perfil, `/materials/${c.slug}`]));
 }
 
 /** The latest classes published, across courses */

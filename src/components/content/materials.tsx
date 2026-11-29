@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { T } from "@/components/content/t";
-import { formatUpdated, SLIDES_URL, type ClassDeck, type MaterialsCourse, type Talk, type Unit } from "@/data/materials";
+import { formatUpdated, isWorkshop, SLIDES_URL, type ClassDeck, type MaterialsCourse, type Talk, type Unit } from "@/data/materials";
 import { getLang, href } from "@/lib/lang-server";
 
 const abs = (path: string) => (path.startsWith("/") || path.startsWith("http") ? path : `${SLIDES_URL}${path}`);
@@ -154,10 +154,18 @@ const plural = (n: number, en: [string, string], es: [string, string]) => ({
   es: `${n} ${n === 1 ? es[0] : es[1]}`,
 });
 
-/** Intro line: courses and classes */
+/** Intro line: courses, workshops, and published decks */
 export function Counts({ courses }: { courses: MaterialsCourse[] }) {
-  const c = plural(courses.length, ["course", "courses"], ["curso", "cursos"]);
-  const k = plural(courses.reduce((a, x) => a + x.total, 0), ["class", "classes"], ["clase", "clases"]);
+  const onlyCourses = courses.filter((c) => !isWorkshop(c));
+  const workshops = courses.filter((c) => isWorkshop(c));
+  const c = plural(onlyCourses.length, ["course", "courses"], ["curso", "cursos"]);
+  const total = courses.reduce((a, x) => a + x.total, 0);
+  if (workshops.length > 0) {
+    const w = plural(workshops.length, ["workshop", "workshops"], ["taller", "talleres"]);
+    const d = plural(total, ["deck", "decks"], ["presentación", "presentaciones"]);
+    return <T en={`${c.en} · ${w.en} · ${d.en}`} es={`${c.es} · ${w.es} · ${d.es}`} />;
+  }
+  const k = plural(total, ["class", "classes"], ["clase", "clases"]);
   return <T en={`${c.en} · ${k.en}`} es={`${c.es} · ${k.es}`} />;
 }
 
@@ -171,6 +179,14 @@ export function CourseCover({ course, className = "" }: { course: MaterialsCours
 }
 
 function CourseStats({ course }: { course: MaterialsCourse }) {
+  if (isWorkshop(course)) {
+    if (course.total === 0) {
+      return <T en="workshop in preparation" es="taller en preparación" />;
+    }
+    const slides = course.cover!.diapositivas;
+    const d = formatUpdated(course.updated!);
+    return <T en={`${slides} slides · ${d.en}`} es={`${slides} diapositivas · ${d.es}`} />;
+  }
   const u = plural(course.course.unidades.length, ["unit", "units"], ["unidad", "unidades"]);
   if (course.total === 0) {
     return <T en={`${u.en} · classes in preparation`} es={`${u.es} · clases en preparación`} />;
@@ -180,8 +196,8 @@ function CourseStats({ course }: { course: MaterialsCourse }) {
   return <T en={`${u.en} · ${k.en} · ${d.en}`} es={`${u.es} · ${k.es} · ${d.es}`} />;
 }
 
-/** A name on the cards with its kind first: «Curso – Estadística», «Ponencia – …» (Mateo, 2026-11-26), so that
- *  courses, talks and whatever comes later can sit together and still be told apart. Names are not translated */
+/** A name on the cards with its kind first: «Curso – Estadística», «Taller – …», «Ponencia – …» (Mateo, 2026-11-26), so that
+ *  courses, workshops, talks and whatever comes later can sit together and still be told apart. Names are not translated */
 function KindName({ kind, nombre }: { kind: { en: string; es: string }; nombre: string }) {
   return (
     <>
@@ -194,14 +210,16 @@ function KindName({ kind, nombre }: { kind: { en: string; es: string }; nombre: 
 }
 
 const COURSE = { en: "Course", es: "Curso" };
+const WORKSHOP = { en: "Workshop", es: "Taller" };
 const TALK = { en: "Talk", es: "Ponencia" };
 
-function CourseName({ nombre }: { nombre: string }) {
-  return <KindName kind={COURSE} nombre={nombre} />;
+function CourseName({ course }: { course: MaterialsCourse }) {
+  return <KindName kind={isWorkshop(course) ? WORKSHOP : COURSE} nombre={course.course.nombre} />;
 }
 
-/** A course with classes: the whole card opens its page */
+/** A course or workshop with published slides: the whole card opens its page */
 export function CourseCard({ course }: { course: MaterialsCourse }) {
+  const workshop = isWorkshop(course);
   return (
     <Link
       href={href(`/materials/${course.slug}`)}
@@ -209,7 +227,7 @@ export function CourseCard({ course }: { course: MaterialsCourse }) {
     >
       <CourseCover course={course} className="border-b border-border" />
       <span className="flex flex-1 flex-col gap-2 p-5">
-        <span className="font-serif text-lg font-bold leading-snug text-foreground"><CourseName nombre={course.course.nombre} /></span>
+        <span className="font-serif text-lg font-bold leading-snug text-foreground"><CourseName course={course} /></span>
         <span className="line-clamp-2 text-[13px] leading-relaxed text-muted">
           <T en={course.course.descripcion.en} es={course.course.descripcion.es} />
         </span>
@@ -217,7 +235,7 @@ export function CourseCard({ course }: { course: MaterialsCourse }) {
           <CourseStats course={course} />
         </span>
         <span className="text-xs font-medium text-accent">
-          <T en="Open course →" es="Ver curso →" />
+          {workshop ? <T en="Open workshop →" es="Ver taller →" /> : <T en="Open course →" es="Ver curso →" />}
         </span>
       </span>
     </Link>
@@ -249,7 +267,7 @@ function SoonCard({ name, description, meta }: { name: React.ReactNode; descript
 export function ComingSoonCard({ course }: { course: MaterialsCourse }) {
   return (
     <SoonCard
-      name={<CourseName nombre={course.course.nombre} />}
+      name={<CourseName course={course} />}
       description={<T en={course.course.descripcion.en} es={course.course.descripcion.es} />}
       meta={<CourseStats course={course} />}
     />
@@ -289,7 +307,7 @@ export function RecentList({ items }: { items: { deck: ClassDeck; course: Materi
             </span>
             <span className="min-w-0">
               <span className="block text-[11px] uppercase tracking-wider text-accent">
-                <T en="Course" es="Curso" /> – {course.course.nombre}
+                <T en={isWorkshop(course) ? "Workshop" : "Course"} es={isWorkshop(course) ? "Taller" : "Curso"} /> – {course.course.nombre}
               </span>
               <span className="block font-serif text-[15px] leading-snug text-foreground group-hover:text-accent"><DeckTitle deck={deck} /></span>
             </span>
@@ -300,8 +318,18 @@ export function RecentList({ items }: { items: { deck: ClassDeck; course: Materi
   );
 }
 
-/** The units of one course (course page): heading per unit and its classes */
+/** The units of one course (course page): heading per unit and its classes; workshops render their session directly */
 export function CourseUnits({ course }: { course: MaterialsCourse }) {
+  if (isWorkshop(course)) {
+    const decks = course.units.flatMap((u) => u.classes);
+    return (
+      <div className="border-t border-border/40">
+        {decks.map((k) => (
+          <ClassRow key={k.ruta} deck={k} />
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="space-y-12">
       {course.units

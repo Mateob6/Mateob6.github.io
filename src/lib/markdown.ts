@@ -4,7 +4,7 @@
 import { awards } from "@/data/awards";
 import { education } from "@/data/education";
 import { groups } from "@/data/groups";
-import { COURSE_DOI, formatUpdated, getMaterials, SLIDES_URL, TALKS, TOPICS } from "@/data/materials";
+import { COURSE_DOI, formatUpdated, getMaterials, isWorkshop, SLIDES_URL, TALKS, TOPICS } from "@/data/materials";
 import { presentations } from "@/data/presentations";
 import { bio, CV, furtherInterestsSentence, researchLines } from "@/data/profile";
 import { publications } from "@/data/publications";
@@ -87,7 +87,7 @@ export function homeMd(lang: Lang): string {
     "",
     `- ${pick(lang, "Publications and presentations", "Publicaciones y ponencias")}: ${url(lang, "/publications")} (${md(lang, "/publications")})`,
     `- ${pick(lang, "Teaching", "Docencia")}: ${url(lang, "/teaching")} (${md(lang, "/teaching")})`,
-    `- ${pick(lang, "Class materials", "Materiales de clase")}: ${url(lang, "/materials")} (${md(lang, "/materials")})`,
+    `- ${pick(lang, "Materials", "Materiales")}: ${url(lang, "/materials")} (${md(lang, "/materials")})`,
     ""
   );
   return out.join("\n");
@@ -144,7 +144,7 @@ export async function teachingMd(lang: Lang): Promise<string> {
 export async function materialsMd(lang: Lang): Promise<string> {
   const courses = await getMaterials();
   const out = [
-    header(lang, pick(lang, "Class Materials — Mateo Belalcazar", "Materiales de clase — Mateo Belalcazar"), "/materials"),
+    header(lang, pick(lang, "Materials — Mateo Belalcazar", "Materiales — Mateo Belalcazar"), "/materials"),
     pick(
       lang,
       "Slides I build and use, organized by topic. Each deck opens in the browser, in Spanish or English (add ?en to the slides URL), and can be downloaded as a PDF. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
@@ -154,26 +154,29 @@ export async function materialsMd(lang: Lang): Promise<string> {
   ];
   for (const c of courses) {
     const domain = teachingDomains[c.course.dominio];
-    out.push(`## ${c.course.nombre}`, "", `${pick(lang, "Area", "Área")}: ${pick(lang, domain.nameEn, domain.nameEs)}`, "");
+    const workshop = isWorkshop(c);
+    out.push(`## ${pick(lang, workshop ? "Workshop" : "Course", workshop ? "Taller" : "Curso")} – ${c.course.nombre}`, "", `${pick(lang, "Area", "Área")}: ${pick(lang, domain.nameEn, domain.nameEs)}`, "");
     out.push(pick(lang, c.course.descripcion.en, c.course.descripcion.es), "");
     if (c.total === 0) {
-      out.push(pick(lang, "Classes in preparation.", "Clases en preparación."), "");
-      out.push(`${pick(lang, "Units", "Unidades")}: ${c.course.unidades.map((u) => `${u.numero}. ${pick(lang, u.en, u.es)}`).join("; ")}`, "");
+      out.push(pick(lang, workshop ? "Workshop in preparation." : "Classes in preparation.", workshop ? "Taller en preparación." : "Clases en preparación."), "");
+      if (!workshop) out.push(`${pick(lang, "Units", "Unidades")}: ${c.course.unidades.map((u) => `${u.numero}. ${pick(lang, u.en, u.es)}`).join("; ")}`, "");
       continue;
     }
-    out.push(`${pick(lang, "Course page", "Página del curso")}: ${url(lang, `/materials/${c.slug}`)}`);
+    out.push(`${pick(lang, workshop ? "Workshop page" : "Course page", workshop ? "Página del taller" : "Página del curso")}: ${url(lang, `/materials/${c.slug}`)}`);
     if (COURSE_DOI[c.slug]) out.push(`${pick(lang, "Archived in Zenodo", "Archivado en Zenodo")}: https://doi.org/${COURSE_DOI[c.slug]}`);
     out.push("");
     for (const { unit, classes } of c.units) {
-      out.push(`### ${pick(lang, "Unit", "Unidad")} ${unit.numero} · ${pick(lang, unit.en, unit.es)}`, "");
-      if (classes.length === 0) {
-        out.push(pick(lang, "Coming soon.", "Próximamente."), "");
-        continue;
+      if (!workshop) {
+        out.push(`### ${pick(lang, "Unit", "Unidad")} ${unit.numero} · ${pick(lang, unit.en, unit.es)}`, "");
+        if (classes.length === 0) {
+          out.push(pick(lang, "Coming soon.", "Próximamente."), "");
+          continue;
+        }
       }
       for (const d of classes) {
         const en = lang === "en" && d.titulo_en;
         out.push(
-          `#### ${en ? d.titulo_en : d.titulo}${d.titulo_en ? ` (${en ? d.titulo : d.titulo_en})` : ""}`,
+          `${workshop ? "###" : "####"} ${en ? d.titulo_en : d.titulo}${d.titulo_en ? ` (${en ? d.titulo : d.titulo_en})` : ""}`,
           "",
           en && d.resumen_en ? d.resumen_en : d.resumen,
           "",
@@ -242,14 +245,14 @@ export async function llmsTxt(): Promise<string> {
     `- [Profile](${md("en", "/")}): bio, education, research lines, research groups, selected publications, ${awards.length} awards and grants, and skills (statistical, psychometric and computational methods)`,
     `- [Publications and presentations](${md("en", "/publications")}): ${articles.length} peer-reviewed articles with DOI, ${preprints.length} preprint${preprints.length === 1 ? "" : "s"}, ${chapters.length} book chapter${chapters.length === 1 ? "" : "s"} and ${presentations.length} conference presentations`,
     `- [Teaching](${md("en", "/teaching")}): ${nCourses} university courses at three Colombian universities, by area, with semesters`,
-    `- [Class materials](${md("en", "/materials")}): open slides (CC BY 4.0) organized by topic, ${classes} ${classes === 1 ? "class" : "classes"} published so far, with PDFs in Spanish and English, archived in Zenodo`,
+    `- [Materials](${md("en", "/materials")}): open slides (CC BY 4.0) organized by topic, ${classes} ${classes === 1 ? "deck" : "decks"} published so far, with PDFs in Spanish and English`,
     "",
     "## En español",
     "",
     `- [Perfil](${md("es", "/")})`,
     `- [Publicaciones y ponencias](${md("es", "/publications")})`,
     `- [Docencia](${md("es", "/teaching")})`,
-    `- [Materiales de clase](${md("es", "/materials")})`,
+    `- [Materiales](${md("es", "/materials")})`,
     "",
     "## Academic profiles",
     "",

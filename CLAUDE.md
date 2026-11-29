@@ -6,7 +6,9 @@ Academic profile website for Mateo Belalcazar (doctoral student in Psychology, U
 
 Private `sistema/` layer (gitignored) contains deep context about Mateo's full digital ecosystem. Read only when explicitly asked.
 
-## Current Status (as of 2026-11-28)
+## Current Status (as of 2026-11-29)
+
+Done on 2026-11-29: **first workshop published in Materials** — *Análisis factorial exploratorio* (`taller-afe`, 38 slides, translated to English, PDFs ES/EN and thumbnails in `Mateob6/diapositivas`). Added native `tipo: "taller"` support in `src/data/materials.ts`, `components/content/materials.tsx`, `views/course.tsx` and `lib/markdown.ts`: card reads «Taller – Análisis factorial exploratorio» / «Workshop – …», stats show slide count + date, and `/materials/taller-afe` omits the `UnitTrack` and unit heading. `clase.py` (`curso_de`) now checks `antetitulo` before `nombre` so `portada()` keeps «Taller de análisis factorial» on the slide cover. **Materials title** changed from «Materiales de clase» / «Class Materials» to «Materiales» / «Materials» across `/materials`, the home Explore card, `.md` pages and `llms.txt`.
 
 Done on 2026-11-27: **research lines renamed** after reading the 40 papers and the thesis proposal (four parallel readers; see «Research Lines»): «Ciencias Cognitivas» / «Cognitive Science» and «Métodos Cuantitativos» / «Quantitative Methods», one question each (model: Dirk Wulff's research statement), AI in both, plus a sentence of further interests under the cards. The bio's first paragraph now names both fronts and the common thread (AI places theory and what we record in a shared space). Aligned the same day: the Materials topic («Ciencias Cognitivas», `#cognitive-science`), the home title («Cognitive Science & Quantitative Methods»), site description, keywords, photo alt, `knowsAbout` and the llms.txt summary, and both academic CVs (recompiled and copied to `public/cv/`; the `.tex` changes in `Certificados laborales/cv/fuentes/` were not committed in that repo). A short ResearchGate introduction (≤ 500 characters) was written from the same text (see «Academic Profiles»).
 
@@ -21,7 +23,6 @@ Next:
 - **Preprint (Anomia embeddings)**: add it to both academic CVs (`academico.tex`, `academico_en.tex`; neither has it) and copy the PDFs to `public/cv/`; check that ORCID, Google Scholar, ResearchGate and CvLAC list it; confirm Joan's surname («Díaz-Moná» on the site, «Diaz Mona» in PsyArXiv); when AMPPS publishes it, turn it into an article with the journal's DOI
 - **OG image** (`public/og-image.png`): still reads «Psychology · Psychometrics · Computational Methods»; offered on 2026-11-27 to regenerate it with the new lines (Pillow + Georgia from `public/photo.jpg`, see «SEO»), no answer yet
 - **ResearchGate introduction**: paste the text in «Academic Profiles» (not confirmed as done)
-- **Materials title**: the page still says «Materiales de clase» / «Class Materials» (h1 and the home's Explore card). Asked on 2026-11-26 whether to make it «Materiales» so talks fit; no answer yet
 - **GoatCounter** (≈ mid-December): Google's share and direct landings on subpages
 - **CvLAC**: co-authors/keywords/areas of the 4 articles, the book chapter, PhD advisor, recent events, peer review, awards (see «CvLAC»); later the preprint
 - **Materials**: Univalle and Javeriana rules on class material (Mateo); a new Zenodo version each semester. The «Ciencias Cognitivas» topic stays empty until Mateo decides to add talks («toca esperar a crecer más como investigador»)

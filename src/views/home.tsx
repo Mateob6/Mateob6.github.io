@@ -176,7 +176,7 @@ export function HomeView({ lang }: { lang: Lang }) {
             {[
               { href: "/publications", en: "Publications & Presentations", es: "Publicaciones y Presentaciones" },
               { href: "/teaching", en: "Teaching", es: "Docencia" },
-              { href: "/materials", en: "Class Materials", es: "Materiales de clase" },
+              { href: "/materials", en: "Materials", es: "Materiales" },
             ].map((link) => (
               <Link
                 key={link.href}

@@ -7,7 +7,7 @@ import { href, setLang } from "@/lib/lang-server";
 import { breadcrumbs, jsonLd } from "@/lib/schema";
 import { T } from "@/components/content/t";
 import { CourseCover, CourseUnits, UnitTrack } from "@/components/content/materials";
-import { COURSE_DOI, formatUpdated, getCourse, getMaterials, SLIDES_URL } from "@/data/materials";
+import { COURSE_DOI, formatUpdated, getCourse, getMaterials, isWorkshop, SLIDES_URL } from "@/data/materials";
 import { teachingDomains } from "@/data/teaching";
 
 // One page per course that already has classes; courses without classes only show on /materials
@@ -18,13 +18,14 @@ export async function courseStaticParams() {
 export async function courseMetadata(lang: Lang, curso: string): Promise<Metadata> {
   const c = await getCourse(curso);
   if (!c) return {};
+  const workshop = isWorkshop(c);
   return pageMetadata({
     lang,
     title: `${c.course.nombre} — ${pick(lang, "Materials", "Materiales")}`,
     description: pick(
       lang,
-      `${c.course.descripcion.en} Class slides by Mateo Belalcazar, in Spanish and English: view them in the browser or download them as PDF.`,
-      `${c.course.descripcion.es} Diapositivas de clase de Mateo Belalcazar, en español y en inglés: se ven en el navegador o se bajan en PDF.`
+      `${c.course.descripcion.en} ${workshop ? "Workshop" : "Class"} slides by Mateo Belalcazar, in Spanish and English: view them in the browser or download them as PDF.`,
+      `${c.course.descripcion.es} Diapositivas de ${workshop ? "taller" : "clase"} de Mateo Belalcazar, en español y en inglés: se ven en el navegador o se bajan en PDF.`
     ),
     path: `/materials/${c.slug}`,
   });
@@ -36,6 +37,7 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
   setLang(lang);
   const c = await getCourse(curso);
   if (!c || c.total === 0) notFound();
+  const workshop = isWorkshop(c);
   const domain = teachingDomains[c.course.dominio];
   const counts = Object.fromEntries(c.units.map((u) => [u.unit.slug, u.classes.length]));
   const updated = formatUpdated(c.updated!);
@@ -93,7 +95,7 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
 
       <Link href={href("/materials")} className="inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-accent">
-        <T en="← All courses" es="← Todos los cursos" />
+        <T en="← All materials" es="← Todos los materiales" />
       </Link>
 
       <header className="grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_17rem]">
@@ -106,10 +108,17 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
             <T en={c.course.descripcion.en} es={c.course.descripcion.es} />
           </p>
           <p className="text-[11px] text-muted">
-            <T
-              en={`${k} ${k === 1 ? "class" : "classes"} · Updated ${updated.en} · Spanish and English · CC BY 4.0`}
-              es={`${k} ${k === 1 ? "clase" : "clases"} · Actualizado en ${updated.es} · En español e inglés · CC BY 4.0`}
-            />
+            {workshop ? (
+              <T
+                en={`${c.cover!.diapositivas} slides · Updated ${updated.en} · Spanish and English · CC BY 4.0`}
+                es={`${c.cover!.diapositivas} diapositivas · Actualizado en ${updated.es} · En español e inglés · CC BY 4.0`}
+              />
+            ) : (
+              <T
+                en={`${k} ${k === 1 ? "class" : "classes"} · Updated ${updated.en} · Spanish and English · CC BY 4.0`}
+                es={`${k} ${k === 1 ? "clase" : "clases"} · Actualizado en ${updated.es} · En español e inglés · CC BY 4.0`}
+              />
+            )}
           </p>
           {doi && (
             <p className="text-[11px] text-muted">
@@ -128,7 +137,7 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
         <CourseCover course={c} className="order-1 rounded-xl border border-border shadow-sm sm:order-2" />
       </header>
 
-      <UnitTrack slug={c.slug} units={c.course.unidades} counts={counts} />
+      {!workshop && <UnitTrack slug={c.slug} units={c.course.unidades} counts={counts} />}
 
       <CourseUnits course={c} />
     </div>

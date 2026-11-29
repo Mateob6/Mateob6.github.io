@@ -75,7 +75,7 @@ export async function MaterialsView({ lang }: { lang: Lang }) {
             <T en="Materials" es="Materiales" />
           </p>
           <h1 className="font-serif text-3xl md:text-4xl font-bold text-foreground">
-            <T en="Class Materials" es="Materiales de clase" />
+            <T en="Materials" es="Materiales" />
           </h1>
         </header>
       </ScrollReveal>
