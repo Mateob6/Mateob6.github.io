@@ -7,7 +7,7 @@ import { href, setLang } from "@/lib/lang-server";
 import { breadcrumbs, jsonLd } from "@/lib/schema";
 import { T } from "@/components/content/t";
 import { CourseCover, CourseUnits, UnitTrack } from "@/components/content/materials";
-import { COURSE_DOI, formatUpdated, getCourse, getMaterials, isWorkshop, materialTopic, SLIDES_URL } from "@/data/materials";
+import { COURSE_DOI, formatUpdated, getCourse, getMaterials, isWorkshop, MATERIAL_DETAILS, materialTopic, SLIDES_URL } from "@/data/materials";
 
 // One page per course that already has classes; courses without classes only show on /materials
 export async function courseStaticParams() {
@@ -18,14 +18,19 @@ export async function courseMetadata(lang: Lang, curso: string): Promise<Metadat
   const c = await getCourse(curso);
   if (!c) return {};
   const workshop = isWorkshop(c);
+  const detail = MATERIAL_DETAILS[c.slug];
   return pageMetadata({
     lang,
-    title: `${c.course.nombre} — ${pick(lang, "Materials", "Materiales")}`,
-    description: pick(
-      lang,
-      `${c.course.descripcion.en} ${workshop ? "Workshop" : "Class"} slides by Mateo Belalcazar, in Spanish and English: view them in the browser or download them as PDF.`,
-      `${c.course.descripcion.es} Diapositivas de ${workshop ? "taller" : "clase"} de Mateo Belalcazar, en español y en inglés: se ven en el navegador o se bajan en PDF.`
-    ),
+    title: detail
+      ? pick(lang, detail.seoTitle.en, detail.seoTitle.es)
+      : `${c.course.nombre} — ${pick(lang, "Materials", "Materiales")}`,
+    description: detail
+      ? pick(lang, detail.seoDescription.en, detail.seoDescription.es)
+      : pick(
+          lang,
+          `${c.course.descripcion.en} ${workshop ? "Workshop" : "Class"} slides by Mateo Belalcazar, in Spanish and English: view them in the browser or download them as PDF.`,
+          `${c.course.descripcion.es} Diapositivas de ${workshop ? "taller" : "clase"} de Mateo Belalcazar, en español y en inglés: se ven en el navegador o se bajan en PDF.`
+        ),
     path: `/materials/${c.slug}`,
   });
 }
@@ -38,6 +43,7 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
   if (!c || c.total === 0) notFound();
   const workshop = isWorkshop(c);
   const topic = materialTopic(c.course.dominio);
+  const detail = MATERIAL_DETAILS[c.slug];
   const counts = Object.fromEntries(c.units.map((u) => [u.unit.slug, u.classes.length]));
   const updated = formatUpdated(c.updated!);
   const k = c.total;
@@ -48,10 +54,17 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
     "@type": "Course",
     "@id": url,
     name: c.course.nombre,
-    description: pick(lang, c.course.descripcion.en, c.course.descripcion.es),
+    description: detail ? pick(lang, detail.seoDescription.en, detail.seoDescription.es) : pick(lang, c.course.descripcion.en, c.course.descripcion.es),
     url,
     inLanguage: ["es", "en"],
+    license: LICENSE_URL,
+    educationalUse: "instruction",
     provider: { "@id": PERSON_ID },
+    ...(detail && {
+      teaches: detail.teaches,
+      keywords: detail.keywords.join(", "),
+      about: pick<string[]>(lang, detail.covers.en, detail.covers.es),
+    }),
     ...(doi && {
       identifier: { "@type": "PropertyValue", propertyID: "DOI", value: doi },
       sameAs: `https://doi.org/${doi}`,
@@ -66,7 +79,8 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
         url: `${SLIDES_URL}${d.ruta}/${lang === "en" && d.titulo_en ? "?en" : ""}`,
         inLanguage: d.titulo_en ? ["es", "en"] : "es",
         learningResourceType: "Presentation",
-        educationalLevel: "Undergraduate",
+        educationalLevel: workshop ? "Graduate" : "Undergraduate",
+        ...(detail && { keywords: detail.keywords.join(", "), teaches: detail.teaches }),
         license: LICENSE_URL,
         author: { "@id": PERSON_ID },
         dateModified: d.actualizada,
@@ -139,6 +153,47 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
       {!workshop && <UnitTrack slug={c.slug} units={c.course.unidades} counts={counts} />}
 
       <CourseUnits course={c} />
+
+      {detail && (
+        <details className="group border-t border-border/50 pt-6">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-muted transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+            <span>
+              <T en="What this covers & how to cite" es="Qué cubre y cómo citar" />
+            </span>
+            <span aria-hidden="true" className="text-muted/70 transition-transform duration-200 group-open:rotate-180">
+              ▾
+            </span>
+          </summary>
+          <div className="mt-5 space-y-5 text-[13px] leading-relaxed text-muted">
+            <div className="space-y-2">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.15em] text-accent">
+                <T en="What it covers" es="Qué cubre" />
+              </h2>
+              <ul className="list-disc space-y-1.5 pl-5">
+                {pick<string[]>(lang, detail.covers.en, detail.covers.es).map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              {detail.software && (
+                <p className="pt-1 text-xs">
+                  <strong className="font-medium text-foreground">
+                    <T en="Software: " es="Software: " />
+                  </strong>
+                  {detail.software}
+                </p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.15em] text-accent">
+                <T en="How to cite" es="Cómo citar" />
+              </h2>
+              <p className="rounded-lg border border-border/70 bg-surface px-4 py-3 text-xs text-foreground/90">
+                {pick(lang, detail.citation.en, detail.citation.es)}
+              </p>
+            </div>
+          </div>
+        </details>
+      )}
     </div>
   );
 }

@@ -14,6 +14,122 @@ export const COURSE_DOI: Record<string, string> = {
   estadistica: "10.5281/zenodo.24450377",
 };
 
+/** Search-intent metadata, syllabus highlights, and APA citation per published course/workshop (2026-11-29).
+ *  Used in pageMetadata, JSON-LD (teaches/keywords/about), the collapsible <details> on /materials/<slug>,
+ *  and the Markdown copies (/materials.md, /llms-full.txt) to improve SEO and AI citability (GEO). */
+export type MaterialDetail = {
+  seoTitle: { en: string; es: string };
+  seoDescription: { en: string; es: string };
+  covers: { en: string[]; es: string[] };
+  teaches: string[];
+  keywords: string[];
+  software?: string;
+  citation: { en: string; es: string };
+};
+
+export const MATERIAL_DETAILS: Record<string, MaterialDetail> = {
+  estadistica: {
+    seoTitle: {
+      en: "Estadística (Statistics for Psychology) — Open Course Slides",
+      es: "Estadística para Psicología — Diapositivas de curso",
+    },
+    seoDescription: {
+      en: "Open course slides on descriptive and inferential statistics for psychology (probability, normal distribution, hypothesis testing, p-value). View in browser in Spanish or English or download as PDF (CC BY 4.0).",
+      es: "Diapositivas abiertas de estadística descriptiva e inferencial para psicología (probabilidad, distribución normal, prueba de hipótesis y valor p). En el navegador en español o inglés, o en PDF (CC BY 4.0).",
+    },
+    covers: {
+      en: [
+        "The measurement problem in psychology: constructs, scales, and data.",
+        "Descriptive statistics: central tendency, dispersion, and data visualization.",
+        "Probability and the normal distribution applied to psychological data.",
+        "Statistical inference: from sample to population and sampling distributions.",
+        "Hypothesis testing and an intuitive understanding of the p-value.",
+      ],
+      es: [
+        "El problema de la medición en psicología: constructos, escalas y datos.",
+        "Análisis descriptivo: medidas de tendencia central, dispersión y visualización.",
+        "Probabilidad y distribución normal aplicada a datos psicológicos.",
+        "Inferencia estadística: de la muestra a la población y distribución muestral.",
+        "Prueba de hipótesis e intuición del valor p.",
+      ],
+    },
+    teaches: [
+      "Descriptive and inferential statistics for psychology",
+      "Probability and the normal distribution",
+      "Statistical inference, hypothesis testing, and p-values",
+    ],
+    keywords: [
+      "statistics for psychology",
+      "estadística para psicología",
+      "descriptive statistics",
+      "inferential statistics",
+      "hypothesis testing",
+      "prueba de hipótesis",
+      "p-value",
+      "open course slides",
+      "CC BY 4.0",
+    ],
+    citation: {
+      en: "Belalcazar, M. (2026). Estadística: diapositivas de clase [Course slides]. Zenodo. https://doi.org/10.5281/zenodo.24450377",
+      es: "Belalcazar, M. (2026). Estadística: diapositivas de clase [Diapositivas de curso]. Zenodo. https://doi.org/10.5281/zenodo.24450377",
+    },
+  },
+  "taller-afe": {
+    seoTitle: {
+      en: "Exploratory Factor Analysis in jamovi — Open Workshop Slides",
+      es: "Taller de Análisis Factorial Exploratorio en jamovi — Diapositivas",
+    },
+    seoDescription: {
+      en: "Open workshop slides on exploratory factor analysis (EFA) in jamovi: common factor model, local independence, KMO, Bartlett, parallel analysis, minres, oblimin rotation, fit indices (RMSEA, TLI) and APA reporting. Spanish and English (CC BY 4.0).",
+      es: "Diapositivas abiertas del taller de análisis factorial exploratorio (AFE) en jamovi: modelo de factor común, independencia local, KMO, Bartlett, análisis paralelo, residuos mínimos, rotación oblimin, ajuste (RMSEA, TLI) y reporte APA. Español e inglés (CC BY 4.0).",
+    },
+    covers: {
+      en: [
+        "Observed and latent variables, path diagrams (Wright), and the principle of local independence.",
+        "Logic of the common factor model with real data (Holzinger & Swineford, 1939; 9 verbal and spatial tests).",
+        "The seven steps of EFA in jamovi: descriptives (skewness and kurtosis), factorability (KMO and Bartlett), and number of factors (parallel analysis and scree plot).",
+        "Minimum residual (minres) extraction and oblique (oblimin) vs. orthogonal (varimax) rotation.",
+        "Interpreting factor loadings, uniqueness, and model fit indices (RMSEA, TLI, and RMSR).",
+        "An 8-part guide to writing an APA-style results paragraph, illustrated with a published example.",
+      ],
+      es: [
+        "Variables observadas y latentes, diagramas de senderos (Wright) y principio de independencia local.",
+        "Lógica del modelo de factor común con datos reales (Holzinger y Swineford, 1939; 9 pruebas verbales y espaciales).",
+        "Los siete pasos del AFE en jamovi: descriptivos (asimetría y curtosis), factorabilidad (KMO y Bartlett) y número de factores (análisis paralelo y gráfica de sedimentación).",
+        "Extracción por residuos mínimos (minres) y rotación oblicua (oblimin) frente a ortogonal (varimax).",
+        "Interpretación de cargas factoriales, unicidad y medidas de ajuste (RMSEA, TLI y RMSR).",
+        "Guía de 8 partes para redactar el párrafo de resultados en formato APA con un ejemplo publicado.",
+      ],
+    },
+    teaches: [
+      "Common factor model and local independence",
+      "Running exploratory factor analysis (EFA) in jamovi",
+      "Factorability (KMO, Bartlett), parallel analysis, minres extraction, and oblimin rotation",
+      "Evaluating EFA model fit (RMSEA, TLI) and reporting results in APA format",
+    ],
+    keywords: [
+      "exploratory factor analysis",
+      "análisis factorial exploratorio",
+      "AFE",
+      "EFA",
+      "jamovi",
+      "parallel analysis",
+      "análisis paralelo",
+      "oblimin",
+      "KMO",
+      "psychometrics",
+      "psicometría",
+      "Holzinger and Swineford",
+      "CC BY 4.0",
+    ],
+    software: "jamovi",
+    citation: {
+      en: "Belalcazar, M. (2026). Exploratory factor analysis [Workshop slides]. https://mateob6.github.io/materials/taller-afe",
+      es: "Belalcazar, M. (2026). Análisis factorial exploratorio [Diapositivas de taller]. https://mateob6.github.io/es/materials/taller-afe",
+    },
+  },
+};
+
 /** Topic of /materials. Teaching domain 2 («Desarrollo Cognitivo y Aprendizaje») is merged into
  *  «Ciencias cognitivas» on /materials (2026-11-29) so courses and future talks share one topic. */
 export type Topic = { slug: string; en: string; es: string };
