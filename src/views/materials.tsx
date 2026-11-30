@@ -6,8 +6,9 @@ import { breadcrumbs, jsonLd } from "@/lib/schema";
 import { T } from "@/components/content/t";
 import { ScrollReveal } from "@/components/content/scroll-reveal";
 import { ComingSoonCard, Counts, CourseCard, EmptyTopic, RecentList, TalkCard } from "@/components/content/materials";
+import { MaterialsExplorer, type MaterialSection } from "@/components/content/materials-explorer";
 import { CurvedPanel } from "@/components/content/curved-panel";
-import { getMaterials, getRecent, TALKS, TOPICS } from "@/data/materials";
+import { getMaterials, getRecent, isWorkshop, TALKS, TOPICS } from "@/data/materials";
 import { teachingDomains } from "@/data/teaching";
 
 export function materialsMetadata(lang: Lang): Metadata {
@@ -36,6 +37,31 @@ export async function MaterialsView({ lang }: { lang: Lang }) {
     .filter((d) => d.courses.length > 0);
   // Mateo's own topics (talks…), after the teaching areas; shown even while empty
   const topics = TOPICS.map((t) => ({ topic: t, talks: TALKS.filter((k) => k.tema === t.slug) }));
+
+  // Sections passed to the client filter: all cards stay server-rendered in the static HTML
+  const sections: MaterialSection[] = [
+    ...domains.map(({ domain, courses: group }) => ({
+      slug: domain.slug,
+      labelEn: domain.nameEn,
+      labelEs: domain.nameEs,
+      items: group.map((c) => ({
+        key: c.slug,
+        kind: (isWorkshop(c) ? "workshops" : "courses") as "courses" | "workshops",
+        node: c.total > 0 ? <CourseCard course={c} /> : <ComingSoonCard course={c} />,
+      })),
+    })),
+    ...topics.map(({ topic, talks }) => ({
+      slug: topic.slug,
+      labelEn: topic.en,
+      labelEs: topic.es,
+      items: talks.map((k) => ({
+        key: k.slug,
+        kind: "talks" as const,
+        node: <TalkCard talk={k} />,
+      })),
+      emptyNode: <EmptyTopic />,
+    })),
+  ];
 
   const url = absUrl(localePath(lang, "/materials"));
   const title = pick(lang, "Materials", "Materiales");
@@ -124,35 +150,7 @@ export async function MaterialsView({ lang }: { lang: Lang }) {
             </div>
           )}
 
-          {domains.map(({ domain, courses: group }) => (
-            <div key={domain.nameEn} id={domain.slug} className="scroll-mt-20 space-y-5">
-              <h3 className="border-b border-accent/15 pb-3 text-xs font-semibold uppercase tracking-[0.15em] text-accent">
-                <T en={domain.nameEn} es={domain.nameEs} />
-              </h3>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {group.map((c) =>
-                  c.total > 0 ? <CourseCard key={c.slug} course={c} /> : <ComingSoonCard key={c.slug} course={c} />
-                )}
-              </div>
-            </div>
-          ))}
-
-          {topics.map(({ topic, talks }) => (
-            <div key={topic.slug} id={topic.slug} className="scroll-mt-20 space-y-5">
-              <h3 className="border-b border-accent/15 pb-3 text-xs font-semibold uppercase tracking-[0.15em] text-accent">
-                <T en={topic.en} es={topic.es} />
-              </h3>
-              {talks.length === 0 ? (
-                <EmptyTopic />
-              ) : (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {talks.map((k) => (
-                    <TalkCard key={k.slug} talk={k} />
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
+          <MaterialsExplorer lang={lang} sections={sections} />
         </div>
       </CurvedPanel>
     </div>
