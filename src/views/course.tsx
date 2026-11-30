@@ -7,8 +7,7 @@ import { href, setLang } from "@/lib/lang-server";
 import { breadcrumbs, jsonLd } from "@/lib/schema";
 import { T } from "@/components/content/t";
 import { CourseCover, CourseUnits, UnitTrack } from "@/components/content/materials";
-import { COURSE_DOI, formatUpdated, getCourse, getMaterials, isWorkshop, SLIDES_URL } from "@/data/materials";
-import { teachingDomains } from "@/data/teaching";
+import { COURSE_DOI, formatUpdated, getCourse, getMaterials, isWorkshop, materialTopic, SLIDES_URL } from "@/data/materials";
 
 // One page per course that already has classes; courses without classes only show on /materials
 export async function courseStaticParams() {
@@ -38,7 +37,7 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
   const c = await getCourse(curso);
   if (!c || c.total === 0) notFound();
   const workshop = isWorkshop(c);
-  const domain = teachingDomains[c.course.dominio];
+  const topic = materialTopic(c.course.dominio);
   const counts = Object.fromEntries(c.units.map((u) => [u.unit.slug, u.classes.length]));
   const updated = formatUpdated(c.updated!);
   const k = c.total;
@@ -101,7 +100,7 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
       <header className="grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="order-2 space-y-3 sm:order-1">
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-accent">
-            <T en={domain.nameEn} es={domain.nameEs} />
+            <T en={topic.en} es={topic.es} />
           </p>
           <h1 className="font-serif text-3xl font-bold text-foreground md:text-4xl">{c.course.nombre}</h1>
           <p className="text-sm leading-relaxed text-muted">

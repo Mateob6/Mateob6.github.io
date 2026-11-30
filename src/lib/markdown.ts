@@ -4,7 +4,7 @@
 import { awards } from "@/data/awards";
 import { education } from "@/data/education";
 import { groups } from "@/data/groups";
-import { COURSE_DOI, formatUpdated, getMaterials, isWorkshop, SLIDES_URL, TALKS, TOPICS } from "@/data/materials";
+import { COURSE_DOI, formatUpdated, getMaterials, isWorkshop, materialTopic, SLIDES_URL, TALKS, TOPICS } from "@/data/materials";
 import { presentations } from "@/data/presentations";
 import { bio, CV, furtherInterestsSentence, researchLines } from "@/data/profile";
 import { publications } from "@/data/publications";
@@ -153,9 +153,9 @@ export async function materialsMd(lang: Lang): Promise<string> {
     "",
   ];
   for (const c of courses) {
-    const domain = teachingDomains[c.course.dominio];
+    const topic = materialTopic(c.course.dominio);
     const workshop = isWorkshop(c);
-    out.push(`## ${pick(lang, workshop ? "Workshop" : "Course", workshop ? "Taller" : "Curso")} – ${c.course.nombre}`, "", `${pick(lang, "Area", "Área")}: ${pick(lang, domain.nameEn, domain.nameEs)}`, "");
+    out.push(`## ${pick(lang, workshop ? "Workshop" : "Course", workshop ? "Taller" : "Curso")} – ${c.course.nombre}`, "", `${pick(lang, "Area", "Área")}: ${pick(lang, topic.en, topic.es)}`, "");
     out.push(pick(lang, c.course.descripcion.en, c.course.descripcion.es), "");
     if (c.total === 0) {
       out.push(pick(lang, workshop ? "Workshop in preparation." : "Classes in preparation.", workshop ? "Taller en preparación." : "Clases en preparación."), "");

@@ -8,7 +8,7 @@ import { ScrollReveal } from "@/components/content/scroll-reveal";
 import { ComingSoonCard, Counts, CourseCard, EmptyTopic, RecentList, TalkCard } from "@/components/content/materials";
 import { MaterialsExplorer, type MaterialSection } from "@/components/content/materials-explorer";
 import { CurvedPanel } from "@/components/content/curved-panel";
-import { getMaterials, getRecent, isWorkshop, TALKS, TOPICS } from "@/data/materials";
+import { getMaterials, getRecent, isWorkshop, materialTopic, TALKS, TOPICS } from "@/data/materials";
 import { teachingDomains } from "@/data/teaching";
 
 export function materialsMetadata(lang: Lang): Metadata {
@@ -33,28 +33,36 @@ export async function MaterialsView({ lang }: { lang: Lang }) {
   const totalClasses = courses.reduce((a, c) => a + c.total, 0);
   const recent = totalClasses >= RECENT_MIN ? await getRecent(3) : [];
   const domains = teachingDomains
-    .map((d, i) => ({ domain: d, courses: courses.filter((c) => c.course.dominio === i) }))
+    .map((_, i) => ({ topic: materialTopic(i), courses: courses.filter((c) => c.course.dominio === i) }))
     .filter((d) => d.courses.length > 0);
-  // Mateo's own topics (talks…), after the teaching areas; shown even while empty
-  const topics = TOPICS.map((t) => ({ topic: t, talks: TALKS.filter((k) => k.tema === t.slug) }));
+  // Extra topics (not already covered by a domain), shown even while empty
+  const domainSlugs = new Set(domains.map((d) => d.topic.slug));
+  const extraTopics = TOPICS.filter((t) => !domainSlugs.has(t.slug));
 
   // Sections passed to the client filter: all cards stay server-rendered in the static HTML
   const sections: MaterialSection[] = [
-    ...domains.map(({ domain, courses: group }) => ({
-      slug: domain.slug,
-      labelEn: domain.nameEn,
-      labelEs: domain.nameEs,
-      items: group.map((c) => ({
-        key: c.slug,
-        kind: (isWorkshop(c) ? "workshops" : "courses") as "courses" | "workshops",
-        node: c.total > 0 ? <CourseCard course={c} /> : <ComingSoonCard course={c} />,
-      })),
-    })),
-    ...topics.map(({ topic, talks }) => ({
+    ...domains.map(({ topic, courses: group }) => ({
       slug: topic.slug,
       labelEn: topic.en,
       labelEs: topic.es,
-      items: talks.map((k) => ({
+      items: [
+        ...group.map((c) => ({
+          key: c.slug,
+          kind: (isWorkshop(c) ? "workshops" : "courses") as "courses" | "workshops",
+          node: c.total > 0 ? <CourseCard course={c} /> : <ComingSoonCard course={c} />,
+        })),
+        ...TALKS.filter((k) => k.tema === topic.slug).map((k) => ({
+          key: k.slug,
+          kind: "talks" as const,
+          node: <TalkCard talk={k} />,
+        })),
+      ],
+    })),
+    ...extraTopics.map((topic) => ({
+      slug: topic.slug,
+      labelEn: topic.en,
+      labelEs: topic.es,
+      items: TALKS.filter((k) => k.tema === topic.slug).map((k) => ({
         key: k.slug,
         kind: "talks" as const,
         node: <TalkCard talk={k} />,

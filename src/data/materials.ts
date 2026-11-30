@@ -4,6 +4,8 @@
 // Fetched once per build; if the fetch fails the build fails, so GitHub Pages keeps the previous version.
 // Every course in cursos.json is listed (the ones Mateo teaches now); only courses with classes get their own page.
 
+import { teachingDomains } from "./teaching";
+
 export const SLIDES_URL = "https://mateob6.github.io/diapositivas/";
 
 /** Zenodo archive of each course: the concept DOI, which always resolves to the latest version
@@ -12,12 +14,19 @@ export const COURSE_DOI: Record<string, string> = {
   estadistica: "10.5281/zenodo.24450377",
 };
 
-/** Topics of /materials after the teaching areas (which hold the courses): Mateo's own work, such as talks and
- *  conferences (2026-11-26). Shown at the end of the page, in this order. */
+/** Topic of /materials. Teaching domain 2 («Desarrollo Cognitivo y Aprendizaje») is merged into
+ *  «Ciencias cognitivas» on /materials (2026-11-29) so courses and future talks share one topic. */
 export type Topic = { slug: string; en: string; es: string };
-export const TOPICS: Topic[] = [
-  { slug: "cognitive-science", en: "Cognitive Science", es: "Ciencias Cognitivas" }, // named after the home research line (2026-11-27)
-];
+const COGNITIVE_SCIENCE: Topic = { slug: "cognitive-science", en: "Cognitive Science", es: "Ciencias cognitivas" };
+
+export function materialTopic(dominio: number): Topic {
+  if (dominio === 2) return COGNITIVE_SCIENCE;
+  const d = teachingDomains[dominio];
+  return { slug: d.slug, en: d.nameEn, es: d.nameEs };
+}
+
+/** Extra topics of /materials beyond those that already hold courses (2026-11-26). */
+export const TOPICS: Topic[] = [];
 
 /** A talk or conference. Its title is not translated (like publication titles). None is listed yet: Mateo decided
  *  on 2026-11-26 to keep the topic empty for now (see CLAUDE.md, «Materials → Topics beyond the teaching areas») */
