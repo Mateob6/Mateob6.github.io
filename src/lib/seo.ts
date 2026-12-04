@@ -1,10 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { localePath, OTHER, type Lang } from "./i18n";
 
 export const SITE_URL = "https://mateob6.github.io";
 export const SITE_NAME = "Mateo Belalcazar";
 export const PERSON_ID = `${SITE_URL}/#person`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
+
+/** The browser bar takes the night blue of the header (.tema-noche in globals.css, 2026-12-04) */
+export const rootViewport: Viewport = { themeColor: "#081827" };
 
 export const SITE_DESCRIPTION: Record<Lang, string> = {
   en: "Psychologist and statistician at Universidad del Valle (Colombia) working in cognitive science and quantitative methods, with artificial intelligence as a research tool.",

@@ -24,10 +24,11 @@ export function Header({ lang }: { lang: Lang }) {
     <header
       style={{ viewTransitionName: "site-header" }}
       className={cn(
-        "sticky top-0 z-30 flex h-[60px] w-full items-center justify-between px-4 backdrop-blur-md md:px-6 transition-all duration-300",
+        // night blue on every page, scrolled or not (Mateo, 2026-12-04); the tokens come from .tema-noche
+        "tema-noche sticky top-0 z-30 flex h-[60px] w-full items-center justify-between px-4 backdrop-blur-md md:px-6 transition-all duration-300",
         scrolled
-          ? "border-b border-border bg-surface/90 shadow-sm"
-          : "border-b border-transparent bg-surface/60"
+          ? "border-b border-white/10 bg-surface/95 shadow-md shadow-black/20"
+          : "border-b border-transparent bg-surface"
       )}
     >
       <div className="flex items-center gap-6">
