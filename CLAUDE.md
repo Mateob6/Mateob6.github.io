@@ -6,7 +6,9 @@ Academic profile website for Mateo Belalcazar (doctoral student in Psychology, U
 
 Private `sistema/` layer (gitignored) contains deep context about Mateo's full digital ecosystem. Read only when explicitly asked.
 
-## Current Status (as of 2026-11-29)
+## Current Status (as of 2026-12-04)
+
+Done on 2026-12-04 (all live): **a color per course in Materials** (Mateo: «cada curso o diapo se ve muy plana»). Each course or workshop has its own color (`courseHue()` in `src/data/materials.ts`: Estadística naranja, Análisis Integrado turquesa, Taller AFE violeta, Psicología del Aprendizaje rosa; new slugs get a stable one), and its page keeps it. A first, subtle version (thin band + 4 % tint) was too faint; on a comparison sheet of three (Marco, Lomo, Resplandor) Mateo chose **«Resplandor»**: cards glow in their color, and the course page has a halo behind the header and its title, unit track and buttons in the color (see «Materials → Course colors»). **Night-blue header on every page** (after PsyArXiv's home; `.tema-noche`, see «Theme System» and «Animations → Header»), also the browser bar color on phones. A full-width night-blue band behind the home hero was published and removed the same day: Mateo kept only the header. Also committed: the Nov 30 decision of one Zenodo DOI per deck plus the course record.
 
 Done on 2026-11-29: **first workshop published in Materials** — *Análisis factorial exploratorio* (`taller-afe`, 38 slides, translated to English, PDFs ES/EN and thumbnails in `Mateob6/diapositivas`). Added native `tipo: "taller"` support in `src/data/materials.ts`, `components/content/materials.tsx`, `views/course.tsx` and `lib/markdown.ts`: card reads «Taller – Análisis factorial exploratorio» / «Workshop – …», stats show slide count + date, and `/materials/taller-afe` omits the `UnitTrack` and unit heading. `clase.py` (`curso_de`) now checks `antetitulo` before `nombre` so `portada()` keeps «Taller de análisis factorial» on the slide cover. **Materials title** changed from «Materiales de clase» / «Class Materials» to «Materiales» / «Materials» across `/materials`, the home Explore card, `.md` pages and `llms.txt`. **Materials filters & topics**: added `MaterialsExplorer` (`components/content/materials-explorer.tsx`) at the top of the curved panel with Type (`Todos · Cursos · Talleres`, plus `Ponencias` once any exist) and Topic filters, combined with AND logic, hiding non-matching items/sections via CSS `hidden` and syncing with the URL hash (`#statistics`, `#workshops`, `#statistics+workshops`); merged «Desarrollo Cognitivo y Aprendizaje» (domain 2) and «Ciencias Cognitivas» into one Materials topic, **«Ciencias cognitivas» / «Cognitive Science»** (`#cognitive-science`, via `materialTopic()` in `src/data/materials.ts`), while `/teaching` keeps its three teaching domains. **GEO / citability on `/materials/<slug>`**: added `MATERIAL_DETAILS` in `src/data/materials.ts` with search-intent titles/descriptions («análisis factorial exploratorio en jamovi», «estadística para psicología»), 5–6 syllabus bullets, APA 7 citation, software, `teaches` and `keywords`; exposed in `views/course.tsx` (metadata, enriched JSON-LD, and a closed-by-default `<details>` «Qué cubre y cómo citar») and in `materials.md` / `llms-full.txt`. Audited public academic profiles via API (ORCID, GitHub, OSF, Semantic Scholar, OpenAlex).
 
@@ -27,6 +29,7 @@ Next:
   - **AI search benchmark (≈ mid-December, once Search Console indexes all 12 pages)**: run 5–6 real queries in ChatGPT Search, Perplexity, Claude and Gemini (who is Mateo Belalcazar; open EFA slides in jamovi in Spanish; statistics for psychology slides; embeddings for construct validity in psychology) and log what each model cites
 - **GoatCounter** (≈ mid-December): Google's share and direct landings on subpages
 - **CvLAC**: co-authors/keywords/areas of the 4 articles, the book chapter, PhD advisor, recent events, peer review, awards (see «CvLAC»); later the preprint
+- **Zenodo, one DOI per deck** (decided 2026-11-30, see «Materials → Zenodo archive»): Clase 14 could go after Dec 2 and the AFE workshop after Dec 4; both only simulated so far, `clase.py zenodo <clase> --publicar` needs Mateo's yes. Then show each deck's DOI on its `ClassRow` and in the `LearningResource` JSON-LD (see «Pending → Materials»)
 - **Materials**: Univalle and Javeriana rules on class material (Mateo); a new Zenodo version each semester. The «Ciencias Cognitivas» topic stays empty until Mateo decides to add talks («toca esperar a crecer más como investigador»)
 
 ## Stack
@@ -48,6 +51,7 @@ npx serve out    # preview static build locally
 # or, without npx: cd out && python3 -m http.server 3001  → pages need the suffix: /publications.html
 ```
 
+- **Build needs the network**: `next build` fetches `cursos.json` and `clases.json` from `mateob6.github.io/diapositivas/` (and the fonts from Google Fonts). When the connection is flaky it fails with `ConnectTimeoutError` / «Failed to fetch Lora»; nothing is wrong with the code. Retry, or loop in the background until `curl` reaches the slides site and then build (2026-12-04).
 - **Stale dev types**: after running `next dev`, removing a route (as `more.md/` on 2026-11-26) makes `next build` fail with `TS2307 … .next/dev/types/validator.ts`. The fix is `rm -rf .next/dev` (generated cache) and building again.
 - **Checking redirects and console errors**: a small Node script that starts headless Chrome with `--remote-debugging-port`, opens each URL over the DevTools WebSocket (Node ≥ 22 has `WebSocket`) and reads `location.href`, `<html lang>` and console errors. Used on 2026-11-26 for `/more`, `/es/more`, `/skills`, `/awards` and every page (script in the session scratchpad).
 
@@ -60,6 +64,9 @@ Visual changes are decided with Mateo on a **comparison sheet**: headless Chrome
 - **Dark mode**: `--force-dark-mode --blink-settings=preferredColorScheme=0` works on the static build and the live site but did not on `next dev`; there a temporary `?tema=dark` parameter (sets `data-theme`) was used.
 - **Long pages**: `window.scrollTo` before `--screenshot` does not work. Measure the page height first (a temporary parameter writes `scrollHeight` into the DOM, read with `--dump-dom`), then capture with the window as tall as the page and crop.
 - **Live site**: use URLs without a trailing slash (see «Pending») and add `?v=<timestamp>` to skip the CDN copy.
+- **Several captures at once**: run the Chrome commands one after another. Started in parallel (`&`), the dark-mode flags were ignored and the «dark» captures came out light (2026-12-04).
+- **zsh**: `set -- $p` does not split a string into words in zsh; use `${=p}` (a loop of captures silently did nothing because of this).
+- **Variants on the static build** (2026-12-04, course colors): a temporary inline `<script>` in the view sets `document.documentElement.dataset.v` from `?v=`, and temporary CSS rules under `html[data-v="a"]` … restyle hook classes; served with `npx serve out -l 3001` (clean URLs, so `/es/materials/estadistica?v=a` works). Remove the script, the rules and the hook classes before committing.
 
 ## Deployment
 
@@ -103,7 +110,8 @@ src/
 └── lib/
     ├── i18n.ts                  ← Lang, localePath (/x → /es/x), stripLocale, pick, slugify (client-safe)
     ├── lang-server.ts           ← setLang/getLang/href for Server Components (React cache, one value per request)
-    ├── seo.ts                   ← pageMetadata (canonical, hreflang, text/markdown alternate, OG locale), rootMetadata
+    ├── seo.ts                   ← pageMetadata (canonical, hreflang, text/markdown alternate, OG locale), rootMetadata,
+    │                               rootViewport (themeColor night blue, exported as `viewport` by both root layouts)
     ├── schema.ts                ← JSON-LD builders (Person, publications, courses, breadcrumbs), PROFILES, EMAIL
     ├── markdown.ts              ← the .md pages, llms.txt, llms-full.txt
     ├── teaching.ts              ← levelName, formatPeriod, ACTIVE_SEMESTER (current semester: update each term)
@@ -127,6 +135,10 @@ CSS custom properties via `@theme inline` bridging to Tailwind classes (`bg-acce
 - **3-state toggle**: system → dark → light → system (persisted in `localStorage`)
 
 Dark mode CSS: dual selector pattern — `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }` + `:root[data-theme="dark"]`
+
+**Scoped tokens** (2026-12-04): because `@theme inline` makes every utility read `var(--accent)`, `var(--foreground)`, etc. directly, redefining a token on an element re-themes everything inside it with no component changes. Two uses:
+- `.tema-noche` (`globals.css` «Night blue»): the night-blue set (`--franja: #081827`, light foreground and muted, `--accent: #8ccaff`, light borders and ring), on the header of every page. Same in light and dark mode. `rootViewport` in `lib/seo.ts` (`themeColor`) gives the browser bar the same color
+- `data-curso="<hue>"` (`globals.css` «Course colors»): swaps `--accent` for the course color on Materials cards and course pages, light and dark values per hue
 
 ### Bilingual System (EN/ES) — one URL per language since 2026-11-23
 
