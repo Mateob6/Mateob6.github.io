@@ -7,7 +7,7 @@ import { href, setLang } from "@/lib/lang-server";
 import { breadcrumbs, jsonLd } from "@/lib/schema";
 import { T } from "@/components/content/t";
 import { CourseCover, CourseUnits, UnitTrack } from "@/components/content/materials";
-import { COURSE_DOI, formatUpdated, getCourse, getMaterials, isWorkshop, MATERIAL_DETAILS, materialTopic, SLIDES_URL } from "@/data/materials";
+import { COURSE_DOI, courseHue, formatUpdated, getCourse, getMaterials, isWorkshop, MATERIAL_DETAILS, materialTopic, SLIDES_URL } from "@/data/materials";
 
 // One page per course that already has classes; courses without classes only show on /materials
 export async function courseStaticParams() {
@@ -104,19 +104,19 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
   };
 
   return (
-    <div className="py-12 space-y-10">
+    <div data-curso={courseHue(c.slug)} className="py-12 space-y-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
 
-      <Link href={href("/materials")} className="inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-accent">
+      <Link href={href("/materials")} className="relative z-10 inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-accent">
         <T en="← All materials" es="← Todos los materiales" />
       </Link>
 
-      <header className="grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_17rem]">
+      <header className="curso-halo grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="order-2 space-y-3 sm:order-1">
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-accent">
             <T en={topic.en} es={topic.es} />
           </p>
-          <h1 className="font-serif text-3xl font-bold text-foreground md:text-4xl">{c.course.nombre}</h1>
+          <h1 className="font-serif text-3xl font-bold text-accent md:text-4xl">{c.course.nombre}</h1>
           <p className="text-sm leading-relaxed text-muted">
             <T en={c.course.descripcion.en} es={c.course.descripcion.es} />
           </p>
@@ -147,7 +147,7 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
             </p>
           )}
         </div>
-        <CourseCover course={c} className="order-1 rounded-xl border border-border shadow-sm sm:order-2" />
+        <CourseCover course={c} className="curso-brillo order-1 rounded-xl border border-accent sm:order-2" />
       </header>
 
       {!workshop && <UnitTrack slug={c.slug} units={c.course.unidades} counts={counts} />}

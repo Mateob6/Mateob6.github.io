@@ -388,6 +388,54 @@ html { scroll-behavior: smooth; }
   :root:not([data-theme="light"]) .thumb-light { display: none; }
 }
 
+/* ========== Course colors (2026-12-04) ==========
+   Each course or workshop has its own color (`courseHue` in src/data/materials.ts). `data-curso` on a card or on the
+   course page swaps `--accent` inside it, so every accent utility there (text, border, button, card-lift hover) takes the
+   course color and the page keeps the color of the card it was opened from. Light values are Tailwind 700, dark ones 400:
+   text contrast ≥ 4.7 on cream, white, stone-950 and stone-900, and on the buttons (white text / dark navy text). */
+[data-curso] {
+  --curso: var(--curso-claro);
+  --accent: var(--curso);
+  --accent-subtle: color-mix(in oklab, var(--curso) 10%, var(--background));
+}
+:root[data-theme="dark"] [data-curso] { --curso: var(--curso-oscuro); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-curso] { --curso: var(--curso-oscuro); }
+}
+[data-curso="naranja"] { --curso-claro: #c2410c; --curso-oscuro: #fb923c; }
+[data-curso="turquesa"] { --curso-claro: #0f766e; --curso-oscuro: #2dd4bf; }
+[data-curso="violeta"] { --curso-claro: #6d28d9; --curso-oscuro: #a78bfa; }
+[data-curso="rosa"] { --curso-claro: #be123c; --curso-oscuro: #fb7185; }
+[data-curso="oliva"] { --curso-claro: #4d7c0f; --curso-oscuro: #a3e635; }
+[data-curso="fucsia"] { --curso-claro: #a21caf; --curso-oscuro: #e879f9; }
+
+/* «Resplandor» (Mateo chose it on 2026-12-04 from a mock-up of three: marco, lomo, resplandor). The card glows in its
+   color at rest and more on hover, with a gradient band on the cover and a tint at the bottom; the course page has a
+   halo of the same color behind its header and the cover glows. The band lives in CourseCover, so it morphs with it. */
+.curso-card {
+  border: 1.5px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  background: linear-gradient(180deg, var(--background) 40%, color-mix(in oklab, var(--accent) 16%, var(--background)));
+  box-shadow: 0 16px 40px -16px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.curso-card.card-lift:hover { box-shadow: 0 22px 50px -16px color-mix(in srgb, var(--accent) 75%, transparent); }
+.curso-banda {
+  display: block;
+  height: 6px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 35%, var(--background)));
+}
+.curso-brillo { box-shadow: 0 20px 50px -18px color-mix(in srgb, var(--accent) 70%, transparent); }
+.curso-halo { position: relative; isolation: isolate; }
+.curso-halo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -9rem -26rem -8rem;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 30rem 13rem at 66% 50%, color-mix(in srgb, var(--accent) 30%, transparent), transparent),
+    radial-gradient(ellipse 28rem 12rem at 34% 45%, color-mix(in srgb, var(--accent) 12%, transparent), transparent);
+}
+
 /* Materials: the course cover morphs from its card into the course page header (React <ViewTransition share="morph">) */
 ::view-transition-group(.morph) {
   animation-duration: 420ms;

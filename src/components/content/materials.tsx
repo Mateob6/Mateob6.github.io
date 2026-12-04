@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { T } from "@/components/content/t";
-import { formatUpdated, isWorkshop, SLIDES_URL, type ClassDeck, type MaterialsCourse, type Talk, type Unit } from "@/data/materials";
+import { courseHue, formatUpdated, isWorkshop, SLIDES_URL, type ClassDeck, type CourseHue, type MaterialsCourse, type Talk, type Unit } from "@/data/materials";
 import { getLang, href } from "@/lib/lang-server";
 
 const abs = (path: string) => (path.startsWith("/") || path.startsWith("http") ? path : `${SLIDES_URL}${path}`);
@@ -84,8 +84,8 @@ export function ClassRow({ deck }: { deck: ClassDeck }) {
     <article id={deck.clase} className="group scroll-mt-20 flex flex-col gap-5 border-b border-border/40 py-5 last:border-b-0 sm:flex-row">
       <div className="shrink-0 sm:w-60">
         <T
-          en={<a href={verUrl(deck, true)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-border" tabIndex={-1}><Thumb deck={deck} /></a>}
-          es={<a href={verUrl(deck, false)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-border" tabIndex={-1}><Thumb deck={deck} /></a>}
+          en={<a href={verUrl(deck, true)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-accent/25" tabIndex={-1}><Thumb deck={deck} /></a>}
+          es={<a href={verUrl(deck, false)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-accent/25" tabIndex={-1}><Thumb deck={deck} /></a>}
         />
       </div>
       <div className="flex-1 space-y-2">
@@ -169,11 +169,15 @@ export function Counts({ courses }: { courses: MaterialsCourse[] }) {
   return <T en={`${c.en} · ${k.en}`} es={`${c.es} · ${k.es}`} />;
 }
 
-/** Shared name for the cover that morphs from the course card into the course page header */
+/** Shared name for the cover that morphs from the course card into the course page header.
+ *  The band on top is the course color (inside a `data-curso` scope), so it travels with the cover */
 export function CourseCover({ course, className = "" }: { course: MaterialsCourse; className?: string }) {
   return (
     <ViewTransition name={`curso-${course.slug}`} share="morph" default="none">
-      <span className={`block overflow-hidden ${className}`}>{course.cover && <Thumb deck={course.cover} />}</span>
+      <span className={`block overflow-hidden ${className}`}>
+        <span aria-hidden="true" className="curso-banda" />
+        {course.cover && <Thumb deck={course.cover} />}
+      </span>
     </ViewTransition>
   );
 }
@@ -223,11 +227,12 @@ export function CourseCard({ course }: { course: MaterialsCourse }) {
   return (
     <Link
       href={href(`/materials/${course.slug}`)}
-      className="group card-lift flex flex-col overflow-hidden rounded-xl border border-border bg-background"
+      data-curso={courseHue(course.slug)}
+      className="curso-card group card-lift flex flex-col overflow-hidden rounded-xl"
     >
-      <CourseCover course={course} className="border-b border-border" />
+      <CourseCover course={course} className="border-b border-accent/20" />
       <span className="flex flex-1 flex-col gap-2 p-5">
-        <span className="font-serif text-lg font-bold leading-snug text-foreground"><CourseName course={course} /></span>
+        <span className="font-serif text-lg font-bold leading-snug text-accent"><CourseName course={course} /></span>
         <span className="line-clamp-2 text-[13px] leading-relaxed text-muted">
           <T en={course.course.descripcion.en} es={course.course.descripcion.es} />
         </span>
@@ -244,9 +249,14 @@ export function CourseCard({ course }: { course: MaterialsCourse }) {
 
 /** Something listed but not published yet: visible, not clickable, dashed, «Coming soon» where the cover goes.
  *  Opaque (same color as background/60 over the panel) so the panel honeycomb does not show through. */
-function SoonCard({ name, description, meta }: { name: React.ReactNode; description: React.ReactNode; meta: React.ReactNode }) {
+function SoonCard({ name, description, meta, hue }: { name: React.ReactNode; description: React.ReactNode; meta: React.ReactNode; hue?: CourseHue }) {
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-dashed border-border bg-[color-mix(in_oklab,var(--background)_60%,var(--surface))]" aria-disabled="true">
+    <div
+      data-curso={hue}
+      className={`flex flex-col overflow-hidden rounded-xl border border-dashed bg-[color-mix(in_oklab,var(--background)_60%,var(--surface))] ${hue ? "border-accent/30" : "border-border"}`}
+      aria-disabled="true"
+    >
+      {hue && <span aria-hidden="true" className="block h-1 bg-accent/35" />}
       <span className="relative block aspect-video overflow-hidden border-b border-dashed border-border">
         <span className="absolute inset-0 grid place-items-center">
           <span className="rounded-full border border-border bg-background px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-muted">
@@ -267,6 +277,7 @@ function SoonCard({ name, description, meta }: { name: React.ReactNode; descript
 export function ComingSoonCard({ course }: { course: MaterialsCourse }) {
   return (
     <SoonCard
+      hue={courseHue(course.slug)}
       name={<CourseName course={course} />}
       description={<T en={course.course.descripcion.en} es={course.course.descripcion.es} />}
       meta={<CourseStats course={course} />}
@@ -300,9 +311,9 @@ export function RecentList({ items }: { items: { deck: ClassDeck; course: Materi
   return (
     <ul className="grid gap-4 sm:grid-cols-3">
       {items.map(({ deck, course }) => (
-        <li key={deck.ruta}>
+        <li key={deck.ruta} data-curso={courseHue(course.slug)}>
           <a href={verUrl(deck, getLang() === "en")} target="_blank" rel="noopener noreferrer" className="group flex gap-3 sm:flex-col">
-            <span className="w-32 shrink-0 overflow-hidden rounded-md border border-border sm:w-full">
+            <span className="w-32 shrink-0 overflow-hidden rounded-md border border-accent/30 sm:w-full">
               <Thumb deck={deck} />
             </span>
             <span className="min-w-0">

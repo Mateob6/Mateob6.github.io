@@ -14,6 +14,24 @@ export const COURSE_DOI: Record<string, string> = {
   estadistica: "10.5281/zenodo.24450377",
 };
 
+/** Each course or workshop has a color of its own (Mateo, 2026-12-04): the band on its cover, its card border and, on its
+ *  page, the accent of everything (labels, unit track, buttons). The light and dark values live in globals.css
+ *  («Course colors», all AA on the site backgrounds); `data-curso` sets `--accent` inside the card or the page.
+ *  Courses not listed here get a stable color from their slug, so a new course in cursos.json is never left plain. */
+export const COURSE_HUES = ["naranja", "turquesa", "violeta", "rosa", "oliva", "fucsia"] as const;
+export type CourseHue = (typeof COURSE_HUES)[number];
+
+const COURSE_HUE: Record<string, CourseHue> = {
+  estadistica: "naranja", // the same family as its decks («naranja» in the slide engine)
+  "analisis-integrado": "turquesa",
+  "taller-afe": "violeta",
+  aprendizaje: "rosa",
+};
+
+export function courseHue(slug: string): CourseHue {
+  return COURSE_HUE[slug] ?? COURSE_HUES[[...slug].reduce((a, ch) => a + ch.charCodeAt(0), 0) % COURSE_HUES.length];
+}
+
 /** Search-intent metadata, syllabus highlights, and APA citation per published course/workshop (2026-11-29).
  *  Used in pageMetadata, JSON-LD (teaches/keywords/about), the collapsible <details> on /materials/<slug>,
  *  and the Markdown copies (/materials.md, /llms-full.txt) to improve SEO and AI citability (GEO). */
