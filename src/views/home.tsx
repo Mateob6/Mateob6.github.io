@@ -49,8 +49,8 @@ export function HomeView({ lang }: { lang: Lang }) {
       <div className="deco-ring" style={{ top: "12%", left: "-3%", width: 80, height: 80 }} />
       <div className="deco-ring" style={{ top: "60%", right: "-4%", width: 60, height: 60, animationDelay: "2s" }} />
 
-      {/* ===== HERO: the dark band at the top (2026-12-04, after PsyArXiv's home; «Franja» in globals.css) ===== */}
-      <section className="tema-noche franja -mt-12 py-16 text-center md:py-20">
+      {/* ===== HERO ===== */}
+      <section className="text-center mt-6 md:mt-10">
         <div className="hero-photo w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden mx-auto mb-5 border-2 border-border shadow-lg relative">
           <img src="/photo.jpg" alt={pick(lang, "Mateo Belalcazar — researcher in cognitive science and quantitative methods", "Mateo Belalcazar — investigador en ciencias cognitivas y métodos cuantitativos")} width={144} height={144} className="w-full h-full object-cover" />
           <div className="absolute inset-0 rounded-full ring-2 ring-accent/10 ring-offset-4 ring-offset-background" />
@@ -63,6 +63,8 @@ export function HomeView({ lang }: { lang: Lang }) {
           <ProfileLinks />
         </div>
       </section>
+
+      <div className="section-divider" />
 
       {/* ===== ABOUT ===== */}
       <ScrollReveal>

@@ -388,11 +388,13 @@ html { scroll-behavior: smooth; }
   :root:not([data-theme="light"]) .thumb-light { display: none; }
 }
 
-/* ========== Night blue: the header on every page and the home band (2026-12-04) ==========
+/* ========== Night blue: the header on every page (2026-12-04) ==========
    After PsyArXiv's home. `.tema-noche` redefines the theme tokens inside it (like data-curso does), so what sits
    there turns light without changes: --background/--surface are the night blue (photo ring offset, header fill),
    --border the photo frame, --accent the active link and hovers. Same in light and dark mode: the night blue reads
-   apart from the cream and from stone-950. The color is also the browser theme-color (rootViewport in lib/seo.ts). */
+   apart from the cream and from stone-950. The color is also the browser theme-color (rootViewport in lib/seo.ts).
+   The home had a full-width band in this color under the header for a few minutes on 2026-12-04; Mateo removed it
+   and kept only the header. */
 .tema-noche {
   --franja: #081827;
   --background: var(--franja);
@@ -407,35 +409,6 @@ html { scroll-behavior: smooth; }
   --ring: #8ccaff;
   color: var(--foreground);
 }
-/* Home: a full-width band under the header with the photo, the name and the links. Its own lattice in light lines
-   stands in for PsyArXiv's dot grid, and a soft blue glow sits behind the photo. */
-.franja {
-  position: relative;
-  isolation: isolate;
-}
-.franja::before,
-.franja::after {
-  content: "";
-  position: absolute;
-  inset: 0 calc(50% - 50vw);
-  pointer-events: none;
-}
-.franja::before {
-  z-index: -2;
-  background:
-    radial-gradient(ellipse 34rem 20rem at 50% 30%, rgb(0 106 170 / 0.38), transparent 70%),
-    var(--franja);
-  border-bottom: 1px solid rgb(140 202 255 / 0.25);
-}
-.franja::after {
-  z-index: -1;
-  background: rgb(255 255 255 / 0.07);
-  mask-image: var(--panal-hex), linear-gradient(90deg, #000, rgb(0 0 0 / 0.45) 30%, rgb(0 0 0 / 0.45) 70%, #000);
-  mask-size: 26px 45px, 100% 100%;
-  mask-repeat: repeat, no-repeat;
-  mask-composite: intersect;
-}
-
 /* ========== Course colors (2026-12-04) ==========
    Each course or workshop has its own color (`courseHue` in src/data/materials.ts). `data-curso` on a card or on the
    course page swaps `--accent` inside it, so every accent utility there (text, border, button, card-lift hover) takes the
