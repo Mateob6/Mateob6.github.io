@@ -155,16 +155,8 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
       <CourseUnits course={c} />
 
       {detail && (
-        <details className="group border-t border-border/50 pt-6">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-muted transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
-            <span>
-              <T en="What this covers & how to cite" es="Qué cubre y cómo citar" />
-            </span>
-            <span aria-hidden="true" className="text-muted/70 transition-transform duration-200 group-open:rotate-180">
-              ▾
-            </span>
-          </summary>
-          <div className="mt-5 space-y-5 text-[13px] leading-relaxed text-muted">
+        <section className="border-t border-border/50 pt-6">
+          <div className="space-y-5 text-[13px] leading-relaxed text-muted">
             <div className="space-y-2">
               <h2 className="text-[11px] font-semibold uppercase tracking-[0.15em] text-accent">
                 <T en="What it covers" es="Qué cubre" />
@@ -192,7 +184,7 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
               </p>
             </div>
           </div>
-        </details>
+        </section>
       )}
     </div>
   );
