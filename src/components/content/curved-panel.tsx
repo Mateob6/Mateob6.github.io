@@ -41,7 +41,9 @@ export function CurvedPanel({
       <PanelCurve />
       {/* the honeycomb under the blue curve, and its pointer light (globals.css «Panal») */}
       <div aria-hidden="true" className="panal-panel" />
-      <div aria-hidden="true" className="panal-panel-luz" data-panal-luz="" />
+      <div aria-hidden="true" className="panal-luz-marco panal-panel-marco" data-panal-luz="">
+        <div className="panal-panel-luz" />
+      </div>
       <div className="panel-cuerpo bg-surface pb-20">
         <div className={`relative z-[1] mx-auto ${ancho} px-6 pt-4`}>{children}</div>
       </div>

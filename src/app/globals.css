@@ -492,7 +492,12 @@ body { overflow-x: clip; }
      reading column (--panal-texto), so it is everywhere, phones included, without competing with the text.
    - .panal-panel: inside the Materials panel, strong under the blue curve, fading down to the same floor.
    - *-luz: the same lattice in the accent color, lit only around the pointer, dimmed under the
-     column too (--panal-texto-luz). Mouse only, off with reduced motion; --px/--py come from PanalLuz. */
+     column too (--panal-texto-luz). Mouse only, off with reduced motion.
+     The light is a box the size of its circle (2 × --panal-luz-radio) inside a frame that covers the same rectangle
+     as its lattice and only clips (.panal-luz-marco). PanalLuz moves the box to the pointer (--bx/--by) and shifts
+     every mask back by the same amount (--ox/--oy); the masks that were 100% of the page are drawn at the frame's
+     size (--cw/--ch), so each pixel gets the value it had when the light was a page-sized layer. Only the box is
+     repainted on each mouse move and scroll frame (2026-12-04: the page-sized layer cost 4× the paint time). */
 :root {
   --panal-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='45'%3E%3Cpath d='M-12.5 0L0.5 7.5V22.5L-12.5 30L-25.5 22.5V7.5ZM-12.5 30V45M-25.5 22.5L-38.5 30M0.5 22.5L13.5 30M13.5 0L26.5 7.5V22.5L13.5 30L0.5 22.5V7.5ZM13.5 30V45M0.5 22.5L-12.5 30M26.5 22.5L39.5 30M39.5 0L52.5 7.5V22.5L39.5 30L26.5 22.5V7.5ZM39.5 30V45M26.5 22.5L13.5 30M52.5 22.5L65.5 30' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E");
   /* the panel curve as a mask (same path as PanelCurve in materials.tsx), stretched like the SVG */
@@ -509,6 +514,7 @@ body { overflow-x: clip; }
   --panal-margenes-luz: linear-gradient(90deg, #000 0, #000 calc(50% - 36rem), rgb(0 0 0 / var(--panal-texto-luz)) calc(50% - 26rem), rgb(0 0 0 / var(--panal-texto-luz)) calc(50% + 26rem), #000 calc(50% + 36rem), #000 100%);
   --panal-heroe: none;
   --panal-banda: 3rem; /* height of the panel curve: h-12, sm:h-20 */
+  --panal-luz-radio: 9rem; /* the pointer light circle */
 }
 @media (min-width: 640px) { :root { --panal-banda: 5rem; } }
 /* subpages: a patch that starts at the top left of the hero and dissolves down and into the column */
@@ -528,44 +534,62 @@ body { overflow-x: clip; }
 .panal-panel { background: color-mix(in oklab, var(--foreground) var(--panal-fuerza), transparent); }
 .panal-fondo-luz,
 .panal-panel-luz {
+  left: 0;
+  top: 0;
+  width: calc(2 * var(--panal-luz-radio));
+  height: calc(2 * var(--panal-luz-radio));
+  translate: var(--bx, -99rem) var(--by, -99rem);
+  /* its own layer: with GPU raster, a change inside the page layer re-rasters whole viewport-wide tile rows */
+  will-change: transform;
   background: color-mix(in oklab, var(--accent) 55%, transparent);
   opacity: 0;
   transition: opacity 400ms ease;
 }
+/* the frame of each light: the rectangle the page-sized light layer had; clips the box at the edges, so it never
+   lights outside it nor makes the page taller when the pointer is near the bottom */
+.panal-luz-marco {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
 
 .panal-fondo,
-.panal-fondo-luz { inset: 0; z-index: -1; }
+.panal-fondo-marco { inset: 0; z-index: -1; }
 /* lattice ∩ (margins ∪ hero patch) */
 .panal-fondo {
   mask-image: var(--panal-hex), var(--panal-margenes), var(--panal-heroe);
   mask-size: 26px 45px, 100% 100%, 100% 100%;
   mask-composite: intersect, add;
 }
-/* lattice ∩ pointer circle ∩ (margins ∪ hero patch) */
+/* lattice ∩ pointer circle ∩ (margins ∪ hero patch), shifted to the box */
 .panal-fondo-luz {
-  mask-image: var(--panal-hex), radial-gradient(circle 9rem at var(--px, -99rem) var(--py, -99rem), #000, transparent), var(--panal-margenes-luz), var(--panal-heroe);
-  mask-size: 26px 45px, 100% 100%, 100% 100%, 100% 100%;
+  mask-image: var(--panal-hex), radial-gradient(circle var(--panal-luz-radio) at var(--cx, 50%) var(--cy, 50%), #000, transparent), var(--panal-margenes-luz), var(--panal-heroe);
+  mask-size: 26px 45px, 100% 100%, var(--cw, 100%) var(--ch, 100%), var(--cw, 100%) var(--ch, 100%);
+  mask-position: var(--ox, 0) var(--oy, 0), 0 0, var(--ox, 0) var(--oy, 0), var(--ox, 0) var(--oy, 0);
   mask-composite: intersect, intersect, add;
 }
 
 /* Materials panel: over the panel background, under its content (which sits at z-index 1) */
 .panal-panel,
-.panal-panel-luz { inset: 0; z-index: 0; }
+.panal-panel-marco { inset: 0; z-index: 0; }
 /* lattice ∩ fade down to the floor by 44rem ∩ (under the curve ∪ below the curve band) */
 .panal-panel {
   mask-image: var(--panal-hex), linear-gradient(#000 0, rgb(0 0 0 / 0.6) calc(var(--panal-banda) + 6rem), rgb(0 0 0 / var(--panal-texto)) 44rem), var(--panal-curva), linear-gradient(transparent var(--panal-banda), #000 var(--panal-banda));
   mask-size: 26px 45px, 100% 100%, 100% var(--panal-banda), 100% 100%;
   mask-composite: intersect, intersect, add;
 }
-/* lattice ∩ pointer circle ∩ the same fade (down to the light's floor) ∩ (under the curve ∪ below the curve band) */
+/* lattice ∩ pointer circle ∩ the same fade (down to the light's floor) ∩ (under the curve ∪ below the curve band),
+   shifted to the box */
 .panal-panel-luz {
-  mask-image: var(--panal-hex), radial-gradient(circle 9rem at var(--px, -99rem) var(--py, -99rem), #000, transparent), linear-gradient(#000 0, rgb(0 0 0 / 0.6) calc(var(--panal-banda) + 6rem), rgb(0 0 0 / var(--panal-texto-luz)) 44rem), var(--panal-curva), linear-gradient(transparent var(--panal-banda), #000 var(--panal-banda));
-  mask-size: 26px 45px, 100% 100%, 100% 100%, 100% var(--panal-banda), 100% 100%;
+  mask-image: var(--panal-hex), radial-gradient(circle var(--panal-luz-radio) at var(--cx, 50%) var(--cy, 50%), #000, transparent), linear-gradient(#000 0, rgb(0 0 0 / 0.6) calc(var(--panal-banda) + 6rem), rgb(0 0 0 / var(--panal-texto-luz)) 44rem), var(--panal-curva), linear-gradient(transparent var(--panal-banda), #000 var(--panal-banda));
+  mask-size: 26px 45px, 100% 100%, var(--cw, 100%) var(--ch, 100%), var(--cw, 100%) var(--panal-banda), var(--cw, 100%) var(--ch, 100%);
+  mask-position: var(--ox, 0) var(--oy, 0), 0 0, var(--ox, 0) var(--oy, 0), var(--ox, 0) var(--oy, 0), var(--ox, 0) var(--oy, 0);
   mask-composite: intersect, intersect, intersect, add;
 }
 
-.panal-fondo-luz[data-activo],
-.panal-panel-luz[data-activo] { opacity: 1; }
+[data-activo] > .panal-fondo-luz,
+[data-activo] > .panal-panel-luz { opacity: 1; }
 
 /* ========== Curved panel (components/content/curved-panel.tsx) ========== */
 /* mirrored: the drawn curve and the honeycomb mask under it drop at the left */
@@ -579,5 +603,5 @@ body:has([data-panel-final]) > main > * { flex: 1 0 auto; display: flex; flex-di
 [data-panel-final] > .panel-cuerpo { flex: 1 0 auto; }
 body:has([data-panel-final]) > footer { background: var(--surface); }
 @media (prefers-reduced-motion: reduce), (hover: none) {
-  .panal-fondo-luz, .panal-panel-luz { display: none; }
+  .panal-luz-marco { display: none; }
 }
