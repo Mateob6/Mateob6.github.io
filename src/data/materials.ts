@@ -9,7 +9,8 @@ import { teachingDomains } from "./teaching";
 export const SLIDES_URL = "https://mateob6.github.io/diapositivas/";
 
 /** Zenodo archive of each course: the concept DOI, which always resolves to the latest version
- *  (one version per semester with the class PDFs and the offline .html). Record of 2026-2: 10.5281/zenodo.24450378 */
+ *  (one version per semester with the class PDFs and the offline .html). Record of 2026-2: 10.5281/zenodo.24450378.
+ *  Secondary since 2026-12-08: each deck has its own DOI and citation (`deckCitation`); this one only cites the whole course */
 export const COURSE_DOI: Record<string, string> = {
   estadistica: "10.5281/zenodo.24450377",
 };
@@ -32,8 +33,19 @@ export function courseHue(slug: string): CourseHue {
   return COURSE_HUE[slug] ?? COURSE_HUES[[...slug].reduce((a, ch) => a + ch.charCodeAt(0), 0) % COURSE_HUES.length];
 }
 
+/** An APA 7 reference split in parts, so the title can go in italics and the DOI can be a link.
+ *  `text` is the same reference as plain text (copy button, JSON-LD `creditText`, Markdown pages) */
+export type Citation = { author: string; year: string; title: string; kind: string; publisher: string; url: string; text: string };
+
+export const CITATION_AUTHOR = "Belalcazar, M.";
+
+function citation(year: string, title: string, kind: string, doi: string): Citation {
+  const url = `https://doi.org/${doi}`;
+  return { author: CITATION_AUTHOR, year, title, kind, publisher: "Zenodo", url, text: `${CITATION_AUTHOR} (${year}). ${title} [${kind}]. Zenodo. ${url}` };
+}
+
 /** Search-intent metadata, syllabus highlights, and APA citation per published course/workshop (2026-11-29).
- *  Used in pageMetadata, JSON-LD (teaches/keywords/about), the collapsible <details> on /materials/<slug>,
+ *  Used in pageMetadata, JSON-LD (teaches/keywords/about), the «What it covers» / «How to cite» section on /materials/<slug>,
  *  and the Markdown copies (/materials.md, /llms-full.txt) to improve SEO and AI citability (GEO). */
 export type MaterialDetail = {
   seoTitle: { en: string; es: string };
@@ -42,7 +54,8 @@ export type MaterialDetail = {
   teaches: string[];
   keywords: string[];
   software?: string;
-  citation: { en: string; es: string };
+  /** Citation of the whole course (its Zenodo collection). Each deck carries its own (`deckCitation`) */
+  courseCitation?: { en: Citation; es: Citation };
 };
 
 export const MATERIAL_DETAILS: Record<string, MaterialDetail> = {
@@ -87,9 +100,9 @@ export const MATERIAL_DETAILS: Record<string, MaterialDetail> = {
       "open course slides",
       "CC BY 4.0",
     ],
-    citation: {
-      en: "Belalcazar, M. (2026). Estadística: diapositivas de clase [Course slides]. Zenodo. https://doi.org/10.5281/zenodo.24450377",
-      es: "Belalcazar, M. (2026). Estadística: diapositivas de clase [Diapositivas de curso]. Zenodo. https://doi.org/10.5281/zenodo.24450377",
+    courseCitation: {
+      en: citation("2026", "Estadística: Diapositivas de clase", "Course slides", "10.5281/zenodo.24450377"),
+      es: citation("2026", "Estadística: Diapositivas de clase", "Diapositivas de curso", "10.5281/zenodo.24450377"),
     },
   },
   "taller-afe": {
@@ -141,10 +154,6 @@ export const MATERIAL_DETAILS: Record<string, MaterialDetail> = {
       "CC BY 4.0",
     ],
     software: "jamovi",
-    citation: {
-      en: "Belalcazar, M. (2026). Exploratory factor analysis [Workshop slides]. https://mateob6.github.io/materials/taller-afe",
-      es: "Belalcazar, M. (2026). Análisis factorial exploratorio [Diapositivas de taller]. https://mateob6.github.io/es/materials/taller-afe",
-    },
   },
 };
 
@@ -181,6 +190,7 @@ export type Unit = { numero: number; slug: string; es: string; en: string };
 export type Course = {
   tipo?: "curso" | "taller";
   nombre: string;
+  antetitulo?: string; // workshops: the name on the slide cover and in the Zenodo title («Taller de análisis factorial»)
   perfil: string; // course name as it appears in teaching.ts (empty for standalone workshops)
   dominio: number; // index of the teaching domain
   descripcion: { es: string; en: string };
@@ -210,6 +220,9 @@ export type ClassDeck = {
   pdf_en?: string;
   miniatura_en?: string;
   miniatura_en_oscura?: string;
+  // Zenodo, one record per deck (since 2026-11-30): written by `clase.py zenodo --publicar`
+  doi?: string; // this version
+  doi_concepto?: string; // all versions: always resolves to the latest (the one shown and cited)
 };
 
 export type MaterialsCourse = {
@@ -277,6 +290,30 @@ export async function getRecent(n: number): Promise<{ deck: ClassDeck; course: M
     .flatMap((course) => course.units.flatMap((u) => u.classes.map((deck) => ({ deck, course }))))
     .sort((a, b) => byDateDesc(a.deck, b.deck))
     .slice(0, n);
+}
+
+/** The DOI to show and cite for a deck: the concept DOI (every version), or this version's if that is missing */
+export const deckDoi = (deck: ClassDeck): string | undefined => deck.doi_concepto || deck.doi;
+
+/** The Zenodo record of the deck's current version (for JSON-LD `archivedAt`) */
+export const deckRecord = (deck: ClassDeck): string | undefined => {
+  const id = deck.doi?.match(/zenodo\.(\d+)$/)?.[1];
+  return id ? `https://zenodo.org/records/${id}` : undefined;
+};
+
+/** APA 7 reference of one deck, with its own DOI (Mateo, 2026-12-08: «el DOI debe ser por presentación»).
+ *  The title is the one of its Zenodo record (`metadatos_presentacion` in diapositivas-web/herramientas/zenodo_admin.py),
+ *  with a capital after the colon as APA asks. Null until the deck has a DOI */
+export function deckCitation(deck: ClassDeck, course: Course): { en: Citation; es: Citation } | null {
+  const doi = deckDoi(deck);
+  if (!doi) return null;
+  const workshop = course.tipo === "taller";
+  const title = `${deck.titulo}: Diapositivas ${workshop ? "del taller" : "de clase"} (${course.antetitulo || course.nombre})`;
+  const year = deck.actualizada.slice(0, 4);
+  return {
+    en: citation(year, title, workshop ? "Workshop slides" : "Lecture slides", doi),
+    es: citation(year, title, workshop ? "Diapositivas de taller" : "Diapositivas de clase", doi),
+  };
 }
 
 const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

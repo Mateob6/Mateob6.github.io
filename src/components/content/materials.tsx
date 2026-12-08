@@ -1,7 +1,22 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { T } from "@/components/content/t";
-import { courseHue, formatUpdated, isWorkshop, SLIDES_URL, type ClassDeck, type CourseHue, type MaterialsCourse, type Talk, type Unit } from "@/data/materials";
+import { CopyCitation } from "@/components/content/copy-citation";
+import {
+  courseHue,
+  deckCitation,
+  deckDoi,
+  formatUpdated,
+  isWorkshop,
+  SLIDES_URL,
+  type Citation,
+  type ClassDeck,
+  type Course,
+  type CourseHue,
+  type MaterialsCourse,
+  type Talk,
+  type Unit,
+} from "@/data/materials";
 import { getLang, href } from "@/lib/lang-server";
 
 const abs = (path: string) => (path.startsWith("/") || path.startsWith("http") ? path : `${SLIDES_URL}${path}`);
@@ -44,12 +59,62 @@ export function DeckTitle({ deck }: { deck: ClassDeck }) {
   return <T en={deck.titulo_en || deck.titulo} es={deck.titulo} />;
 }
 
+const DOI_LINK = "text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent";
+
 function Meta({ deck }: { deck: ClassDeck }) {
   const u = formatUpdated(deck.actualizada);
+  const doi = deckDoi(deck);
   return (
     <p className="text-[11px] text-muted">
       <T en={`${deck.diapositivas} slides · Updated ${u.en}`} es={`${deck.diapositivas} diapositivas · Actualizada en ${u.es}`} />
+      {doi && (
+        <>
+          {" · DOI "}
+          <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" className={DOI_LINK}>
+            {doi}
+          </a>
+        </>
+      )}
     </p>
+  );
+}
+
+/** An APA 7 reference: title in italics, DOI as a link */
+export function Reference({ c }: { c: Citation }) {
+  return (
+    <>
+      {c.author} ({c.year}). <em>{c.title}</em> [{c.kind}]. {c.publisher}.{" "}
+      <a href={c.url} target="_blank" rel="noopener noreferrer" className={`[overflow-wrap:anywhere] ${DOI_LINK}`}>
+        {c.url}
+      </a>
+    </>
+  );
+}
+
+/** «How to cite» box: the reference, always visible (Mateo, 2026-12-05: nothing folded), and a copy button */
+export function CiteBox({
+  citation,
+  label = { en: "How to cite", es: "Cómo citar" },
+}: {
+  citation: { en: Citation; es: Citation };
+  label?: { en: string; es: string } | null; // null: the box goes under a heading that already says it
+}) {
+  const lang = getLang();
+  const c = lang === "es" ? citation.es : citation.en;
+  return (
+    <div className="space-y-1.5">
+      {label && (
+        <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-accent">
+          <T en={label.en} es={label.es} />
+        </p>
+      )}
+      <div className="flex flex-col items-start gap-2 rounded-lg border border-border/70 bg-surface px-4 py-3 sm:flex-row sm:gap-3">
+        <p className="min-w-0 flex-1 text-xs leading-relaxed text-foreground/90">
+          <Reference c={c} />
+        </p>
+        <CopyCitation text={c.text} lang={lang} />
+      </div>
+    </div>
   );
 }
 
@@ -79,7 +144,8 @@ function Summary({ deck }: { deck: ClassDeck }) {
 
 /** One row per class: thumbnail on the left, text and buttons on the right (stacked on mobile).
  *  Its anchor (/materials/<course>#<class>) links straight to the class. */
-export function ClassRow({ deck }: { deck: ClassDeck }) {
+export function ClassRow({ deck, course }: { deck: ClassDeck; course: Course }) {
+  const citation = deckCitation(deck, course);
   return (
     <article id={deck.clase} className="group scroll-mt-20 flex flex-col gap-5 border-b border-border/40 py-5 last:border-b-0 sm:flex-row">
       <div className="shrink-0 sm:w-60">
@@ -95,6 +161,11 @@ export function ClassRow({ deck }: { deck: ClassDeck }) {
         <div className="pt-1">
           <Buttons deck={deck} />
         </div>
+        {citation && (
+          <div className="pt-3">
+            <CiteBox citation={citation} />
+          </div>
+        )}
       </div>
     </article>
   );
@@ -336,7 +407,7 @@ export function CourseUnits({ course }: { course: MaterialsCourse }) {
     return (
       <div className="border-t border-border/40">
         {decks.map((k) => (
-          <ClassRow key={k.ruta} deck={k} />
+          <ClassRow key={k.ruta} deck={k} course={course.course} />
         ))}
       </div>
     );
@@ -352,7 +423,7 @@ export function CourseUnits({ course }: { course: MaterialsCourse }) {
             </h2>
             <div>
               {classes.map((k) => (
-                <ClassRow key={k.ruta} deck={k} />
+                <ClassRow key={k.ruta} deck={k} course={course.course} />
               ))}
             </div>
           </section>

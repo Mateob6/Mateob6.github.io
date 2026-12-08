@@ -4,7 +4,7 @@
 import { awards } from "@/data/awards";
 import { education } from "@/data/education";
 import { groups } from "@/data/groups";
-import { COURSE_DOI, formatUpdated, getMaterials, isWorkshop, MATERIAL_DETAILS, materialTopic, SLIDES_URL, TALKS, TOPICS } from "@/data/materials";
+import { deckCitation, deckDoi, formatUpdated, getMaterials, isWorkshop, MATERIAL_DETAILS, materialTopic, SLIDES_URL, TALKS, TOPICS } from "@/data/materials";
 import { presentations } from "@/data/presentations";
 import { bio, CV, furtherInterestsSentence, researchLines } from "@/data/profile";
 import { publications } from "@/data/publications";
@@ -163,11 +163,13 @@ export async function materialsMd(lang: Lang): Promise<string> {
       continue;
     }
     out.push(`${pick(lang, workshop ? "Workshop page" : "Course page", workshop ? "Página del taller" : "Página del curso")}: ${url(lang, `/materials/${c.slug}`)}`);
-    if (COURSE_DOI[c.slug]) out.push(`${pick(lang, "Archived in Zenodo", "Archivado en Zenodo")}: https://doi.org/${COURSE_DOI[c.slug]}`);
     const detail = MATERIAL_DETAILS[c.slug];
     if (detail) {
       if (detail.software) out.push(`Software: ${detail.software}`);
-      out.push(`${pick(lang, "How to cite", "Cómo citar")}: ${pick(lang, detail.citation.en, detail.citation.es)}`);
+      if (detail.courseCitation)
+        out.push(
+          `${pick(lang, "How to cite: each deck has its own DOI and reference (below). The whole course", "Cómo citar: cada presentación tiene su propio DOI y su referencia (abajo). El curso completo")}: ${pick(lang, detail.courseCitation.en.text, detail.courseCitation.es.text)}`
+        );
       out.push("", `### ${pick(lang, "What it covers", "Qué cubre")}`, "");
       for (const item of pick<string[]>(lang, detail.covers.en, detail.covers.es)) out.push(`- ${item}`);
     }
@@ -182,6 +184,8 @@ export async function materialsMd(lang: Lang): Promise<string> {
       }
       for (const d of classes) {
         const en = lang === "en" && d.titulo_en;
+        const doi = deckDoi(d);
+        const cite = deckCitation(d, c.course);
         out.push(
           `${workshop ? "###" : "####"} ${en ? d.titulo_en : d.titulo}${d.titulo_en ? ` (${en ? d.titulo : d.titulo_en})` : ""}`,
           "",
@@ -191,6 +195,8 @@ export async function materialsMd(lang: Lang): Promise<string> {
           `- PDF (${pick(lang, "Spanish", "español")}): ${SLIDES_URL}${d.pdf}`,
           ...(d.pdf_en ? [`- PDF (${pick(lang, "English", "inglés")}): ${SLIDES_URL}${d.pdf_en}`] : []),
           `- ${d.diapositivas} ${pick(lang, "slides", "diapositivas")} · ${pick(lang, "updated", "actualizada")} ${d.actualizada}`,
+          ...(doi ? [`- DOI: https://doi.org/${doi}`] : []),
+          ...(cite ? [`- ${pick(lang, "How to cite", "Cómo citar")}: ${pick(lang, cite.en.text, cite.es.text)}`] : []),
           ""
         );
       }

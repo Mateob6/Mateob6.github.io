@@ -6,8 +6,21 @@ import { localePath, pick, type Lang } from "@/lib/i18n";
 import { href, setLang } from "@/lib/lang-server";
 import { breadcrumbs, jsonLd } from "@/lib/schema";
 import { T } from "@/components/content/t";
-import { CourseCover, CourseUnits, UnitTrack } from "@/components/content/materials";
-import { COURSE_DOI, courseHue, formatUpdated, getCourse, getMaterials, isWorkshop, MATERIAL_DETAILS, materialTopic, SLIDES_URL } from "@/data/materials";
+import { CiteBox, CourseCover, CourseUnits, UnitTrack } from "@/components/content/materials";
+import {
+  COURSE_DOI,
+  courseHue,
+  deckCitation,
+  deckDoi,
+  deckRecord,
+  formatUpdated,
+  getCourse,
+  getMaterials,
+  isWorkshop,
+  MATERIAL_DETAILS,
+  materialTopic,
+  SLIDES_URL,
+} from "@/data/materials";
 
 // One page per course that already has classes; courses without classes only show on /materials
 export async function courseStaticParams() {
@@ -70,26 +83,37 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
       sameAs: `https://doi.org/${doi}`,
     }),
     hasPart: c.units.flatMap((u) =>
-      u.classes.map((d) => ({
-        "@type": "LearningResource",
-        "@id": `${url}#${d.clase}`,
-        name: lang === "en" && d.titulo_en ? d.titulo_en : d.titulo,
-        alternateName: lang === "en" ? (d.titulo_en ? d.titulo : undefined) : d.titulo_en || undefined,
-        description: lang === "en" && d.resumen_en ? d.resumen_en : d.resumen,
-        url: `${SLIDES_URL}${d.ruta}/${lang === "en" && d.titulo_en ? "?en" : ""}`,
-        inLanguage: d.titulo_en ? ["es", "en"] : "es",
-        learningResourceType: "Presentation",
-        educationalLevel: workshop ? "Graduate" : "Undergraduate",
-        ...(detail && { keywords: detail.keywords.join(", "), teaches: detail.teaches }),
-        license: LICENSE_URL,
-        author: { "@id": PERSON_ID },
-        dateModified: d.actualizada,
-        image: `${SLIDES_URL}${d.miniatura}`,
-        encoding: [
-          { "@type": "MediaObject", contentUrl: `${SLIDES_URL}${d.pdf}`, encodingFormat: "application/pdf", inLanguage: "es" },
-          ...(d.pdf_en ? [{ "@type": "MediaObject", contentUrl: `${SLIDES_URL}${d.pdf_en}`, encodingFormat: "application/pdf", inLanguage: "en" }] : []),
-        ],
-      }))
+      u.classes.map((d) => {
+        const deckDoiValue = deckDoi(d);
+        const cite = deckCitation(d, c.course);
+        return {
+          "@type": "LearningResource",
+          "@id": `${url}#${d.clase}`,
+          name: lang === "en" && d.titulo_en ? d.titulo_en : d.titulo,
+          alternateName: lang === "en" ? (d.titulo_en ? d.titulo : undefined) : d.titulo_en || undefined,
+          description: lang === "en" && d.resumen_en ? d.resumen_en : d.resumen,
+          url: `${SLIDES_URL}${d.ruta}/${lang === "en" && d.titulo_en ? "?en" : ""}`,
+          inLanguage: d.titulo_en ? ["es", "en"] : "es",
+          learningResourceType: "Presentation",
+          educationalLevel: workshop ? "Graduate" : "Undergraduate",
+          ...(detail && { keywords: detail.keywords.join(", "), teaches: detail.teaches }),
+          license: LICENSE_URL,
+          author: { "@id": PERSON_ID },
+          dateModified: d.actualizada,
+          image: `${SLIDES_URL}${d.miniatura}`,
+          encoding: [
+            { "@type": "MediaObject", contentUrl: `${SLIDES_URL}${d.pdf}`, encodingFormat: "application/pdf", inLanguage: "es" },
+            ...(d.pdf_en ? [{ "@type": "MediaObject", contentUrl: `${SLIDES_URL}${d.pdf_en}`, encodingFormat: "application/pdf", inLanguage: "en" }] : []),
+          ],
+          // its own Zenodo record (one DOI per deck, 2026-12-08)
+          ...(deckDoiValue && {
+            identifier: { "@type": "PropertyValue", propertyID: "DOI", value: deckDoiValue },
+            sameAs: `https://doi.org/${deckDoiValue}`,
+            archivedAt: deckRecord(d),
+          }),
+          ...(cite && { creditText: pick(lang, cite.en.text, cite.es.text) }),
+        };
+      })
     ),
   };
   const schema = {
@@ -133,19 +157,6 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
               />
             )}
           </p>
-          {doi && (
-            <p className="text-[11px] text-muted">
-              <T en="Archived in Zenodo · DOI " es="Archivado en Zenodo · DOI " />
-              <a
-                href={`https://doi.org/${doi}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent"
-              >
-                {doi}
-              </a>
-            </p>
-          )}
         </div>
         <CourseCover course={c} className="curso-brillo order-1 rounded-xl border border-accent sm:order-2" />
       </header>
@@ -175,14 +186,20 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
                 </p>
               )}
             </div>
-            <div className="space-y-1.5">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.15em] text-accent">
-                <T en="How to cite" es="Cómo citar" />
-              </h2>
-              <p className="rounded-lg border border-border/70 bg-surface px-4 py-3 text-xs text-foreground/90">
-                {pick(lang, detail.citation.en, detail.citation.es)}
-              </p>
-            </div>
+            {detail.courseCitation && (
+              <div className="space-y-2">
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.15em] text-accent">
+                  <T en="How to cite" es="Cómo citar" />
+                </h2>
+                <p>
+                  <T
+                    en="Each deck is cited with its own DOI, shown with its reference under it. To cite the whole course:"
+                    es="Cada presentación se cita con su propio DOI, que aparece con su referencia debajo de ella. Para citar el curso completo:"
+                  />
+                </p>
+                <CiteBox citation={detail.courseCitation} label={null} />
+              </div>
+            )}
           </div>
         </section>
       )}
