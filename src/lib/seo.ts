@@ -38,7 +38,8 @@ export function baseOpenGraph(lang: Lang) {
     siteName: SITE_NAME,
     locale: OG_LOCALE[lang],
     alternateLocale: [OG_LOCALE[OTHER[lang]]],
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: SITE_NAME }],
+    // one image per language (scripts/og-image.py, 2026-12-08)
+    images: [{ url: lang === "es" ? "/og-image-es.png" : "/og-image.png", width: 1200, height: 630, alt: SITE_NAME }],
   } satisfies Metadata["openGraph"];
 }
 
