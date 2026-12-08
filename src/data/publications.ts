@@ -66,7 +66,7 @@ export const publications: Publication[] = [
       title: "Trabajos y organizaciones en el siglo XXI. Perspectivas Iberoamericanas",
       editors: ["J. M. Blanch-Ribas", "F. Díaz-Bambula"],
       publisher: "Editorial Bonaventuriana",
-      isbn: "978-628-7559-70-7",
+      isbn: "978-628-7559-69-1",
       pages: [161, 183],
     },
   },
