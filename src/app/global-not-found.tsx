@@ -10,12 +10,19 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+// GitHub Pages serves /materials from materials.html but has nothing for /materials/ (2026-12-08): an address typed or
+// shared with a trailing slash lands here. Before anything paints, send it to the same address without the slash
+// (keeping ?query and #anchor). The canonical URLs never have the slash, so nothing indexed changes; if the address
+// without the slash does not exist either, that one simply shows this 404 (no loop).
+const SLASH_SCRIPT = `(function(){var p=location.pathname;if(p.length>1&&/\\/+$/.test(p)){location.replace(p.replace(/\\/+$/,'')+location.search+location.hash)}})();`;
+
 const THEME_SCRIPT = `(function(){var t=localStorage.getItem('theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t}})();`;
 
 export default function GlobalNotFound() {
   return (
     <html lang="en" suppressHydrationWarning className={`${lora.variable} ${inter.variable} h-full antialiased`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: SLASH_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="grid min-h-screen place-items-center px-6 font-sans">
