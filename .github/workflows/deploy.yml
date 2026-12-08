@@ -33,3 +33,32 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+  # IndexNow (2026-12-08): tells Bing (ChatGPT, Copilot, DuckDuckGo), Yandex, Seznam and Naver which pages to re-crawl,
+  # right after each deploy. The key is public by design: public/<key>.txt proves the site is ours.
+  # It sends the sitemap's URLs; a failure here only logs, the site is already published.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://mateob6.github.io
+      KEY: 60634afa317927a4a55b85c83ede6680
+    steps:
+      - name: Notify IndexNow
+        run: |
+          for i in $(seq 1 12); do
+            if [ "$(curl -s "$SITE/$KEY.txt?v=$i$RANDOM")" = "$KEY" ]; then echo "key file is live"; break; fi
+            echo "waiting for the key file ($i)"; sleep 10
+          done
+          curl -s "$SITE/sitemap.xml?v=$RANDOM" -o sitemap.xml
+          python3 - <<'PY'
+          import json, os, re
+          urls = re.findall(r"<loc>([^<]+)</loc>", open("sitemap.xml").read())
+          site, key = os.environ["SITE"], os.environ["KEY"]
+          body = {"host": site.split("//")[1], "key": key, "keyLocation": f"{site}/{key}.txt", "urlList": urls}
+          json.dump(body, open("indexnow.json", "w"))
+          print(f"{len(urls)} URLs")
+          PY
+          code=$(curl -s -o response.txt -w "%{http_code}" -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" --data @indexnow.json)
+          echo "IndexNow answered $code"; cat response.txt
+          case "$code" in 200|202) ;; *) echo "::warning::IndexNow answered $code" ;; esac
