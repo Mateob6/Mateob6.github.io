@@ -41,8 +41,8 @@ Next:
 - **Preprint (Anomia embeddings)**: in both CVs since 2026-12-08. Still to do: check that ORCID, Google Scholar, ResearchGate and CvLAC list it; **Joan's surname** («Díaz-Moná» on the site and in the CVs, «Diaz Mona» in PsyArXiv and in the empirical paper), only Joan can confirm it, and the Anomia session owns that question; when AMPPS publishes it, turn it into an article with the journal's DOI
 - **External profiles & AI visibility (verified clean 2026-11-30)**:
   - All linked back to `https://mateob6.github.io`: **ORCID** (bio + 6 clean works), **GitHub** (bio + URL), **OSF** (`profileWebsites` + `scholar: RoI0VQ8AAAAJ` + `github`), **Semantic Scholar** (`homepage` live; PsyArXiv preprint pending auto-index), **Google Scholar** and **ResearchGate** (488-char intro + website + preprint).
-  - **AI search benchmark (≈ mid-December)**: protocol and log table in «Findability → AI search benchmark»
-- **GoatCounter** (≈ mid-December, with the benchmark): Google's share and direct landings on subpages
+  - **AI search benchmark**: baseline run on 2026-12-08 (Gemini already cites the course pages, the preprint and the per-deck DOI; Perplexity and ChatGPT know only an old copy of the home; Claude barely finds the site). Repeat ≈ mid-December and compare, see «Findability → AI search benchmark»
+- **GoatCounter** (≈ mid-December, with the benchmark): baseline on 2026-12-08, 274 visits in 15 days, Google 24 % landing on Spanish subpages; compare then
 - **CvLAC**: co-authors/keywords/areas of the 4 articles, the book chapter, PhD advisor, recent events, peer review, awards (see «CvLAC»); later the preprint
 - **Zenodo**: every new deck gets its own record when it is published on the web (`clase.py zenodo <clase> --publicar`, with Mateo's yes); the site shows its DOI and citation by itself on the next build. The Estadística course version 2026-2.1, with all its classes, at semester end
 - **Materials**: Univalle and Javeriana rules on class material (Mateo); a new Zenodo version each semester. The «Ciencias Cognitivas» topic stays empty until Mateo decides to add talks («toca esperar a crecer más como investigador»)
