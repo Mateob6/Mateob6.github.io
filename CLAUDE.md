@@ -455,24 +455,49 @@ Goal (Mateo): every action on the site has a URL, and all the content is visible
 - **404**: `app/global-not-found.tsx` → `out/404.html`, links to both homes and the sections (before, GitHub Pages showed Next's default 404)
 - Checked 2026-11-23 on the static build (`npx serve out` + headless Chrome through CDP, script in the session scratchpad): lang attribute per page, no mixed-language text, all JSON-LD parses, toggle keeps anchors and the stored choice redirects, Teaching hash in and out, client navigation keeps the language, no console errors
 
-### AI search benchmark (protocol, written 2026-12-08; first run ≈ mid-December)
+### AI search benchmark (protocol written and baseline run on 2026-12-08; repeat ≈ mid-December)
 
-Goal: see whether AI search engines find and cite the site after Google indexes the 12 pages. Run it after the Search Console check (see «Next»), with the GoatCounter reading the same day, so the two can be compared.
+Goal: see whether AI search engines find and cite the site, and whether Google sends people to the subpages. The 2026-12-08 run is the **baseline** («antes»): the 10 changed pages had just been sent for indexing the same day, and the taller pages were unknown to Google. Repeat it once Search Console shows them crawled (reminder «📋 Perfil web · UV · revisar Google y buscadores IA», Doctorado, `47C68D76`), and compare.
 
-- **Engines**: ChatGPT (with search), Perplexity, Claude (with web search) and Gemini. Use a fresh chat, without being signed in where possible, so personal history does not steer the answer.
-- **Queries** (Spanish and English as written):
-  1. «¿Quién es Mateo Belalcazar?» / «Who is Mateo Belalcazar, Universidad del Valle?»
-  2. «diapositivas de análisis factorial exploratorio en jamovi en español»
-  3. «diapositivas de estadística para psicología, prueba de hipótesis y valor p»
-  4. «slides on comparing two groups: Student's t, Welch and Mann-Whitney in jamovi»
-  5. «embeddings to assess construct validity of psychological scales»
-  6. «¿Cómo cito las diapositivas de Mateo Belalcazar sobre correlación y chi cuadrado?» (checks that the per-deck DOI and reference are picked up)
-- **What to log per engine and query**: cited the site (yes/no); which URL (home, `/es/...`, a course page, a `.md` page, Zenodo, the slides site); whether the facts are right (affiliation, research lines, DOI); and any wrong or outdated detail.
-- **GoatCounter, same day**: Google's share of visits and direct landings on subpages since 2026-12-08 (export, as in «Analytics»).
+- **How each engine was run** (keep it the same next time):
+  - **Perplexity**: logged out, a new session per query, optional cookies declined.
+  - **ChatGPT**: Mateo's account (Free), **temporary chat** (`chatgpt.com/?temporary-chat=true`) switched to **Unpersonalized** (top-right menu), and set back to Personalized at the end.
+  - **Gemini**: personal account (`gemini.google.com/u/1/app`). The **temporary conversation refuses** («No te puedo ayudar con eso…», it seems not to search), so normal conversations were used; they stay in his Gemini history (6 chats on 2026-12-08).
+  - **Claude**: Mateo's account, **incognito**, closing it (X) and opening a new one per query. Typing a follow-up into the same incognito chat drops accents and keeps context, so it doesn't count. Incognito still has the **Google Drive connector**: question 6 searched his Drive instead of the web (doesn't count). Next time, turn connectors off for that run.
+- **Queries**, phrased as searches (the first run showed «diapositivas de AFE…» alone makes Perplexity *create* a deck):
+  1. «¿Quién es Mateo Belalcazar, de la Universidad del Valle?»
+  2. «¿Dónde encuentro diapositivas abiertas de análisis factorial exploratorio en jamovi en español?»
+  3. «¿Dónde encuentro diapositivas abiertas de estadística para psicología sobre prueba de hipótesis y valor p?»
+  4. «Where can I find open slides on comparing two groups with Student's t, Welch's t and Mann-Whitney U in jamovi?»
+  5. «Who has used embeddings to assess the construct validity of psychological scales, for example anomie scales?» (the preprint)
+  6. «¿Cómo cito las diapositivas de Mateo Belalcazar sobre correlación y chi cuadrado?» (the per-deck DOI and reference)
+- **What to log per engine and query**: cites the site or the work (yes/no), which URL or source, whether the facts are right, and anything wrong or outdated.
 
-| Date | Engine | Query | Cites the site | URL cited | Facts right | Notes |
-|------|--------|-------|----------------|-----------|-------------|-------|
-| | | | | | | |
+**Baseline, 2026-12-08** (✔ cites the site or the work · ✘ doesn't · — not valid):
+
+| Query | Perplexity | ChatGPT | Gemini | Claude |
+|---|---|---|---|---|
+| 1 Who is | ✔ site as main source; right facts; describes it with the old line «psicometría y psicología computacional»; places him in the POT group | ✔ site with the **old title** «Psychometrics & Computational Psychology»; LinkedIn, OpenAlex, thesis; facts mostly right | ✔ in a normal chat (the temporary one refused); right facts, old «psicología computacional» wording | ✘ only the TCN paper (Strathprints); «can't confirm» his affiliation |
+| 2 EFA slides (ES) | ✘ Scribd, udocz, Studocu, Oviedo, EHU | ✘ Universidad de Valencia | ✘ USAC Guatemala, Scribd | ✘ «found none dedicated to EFA in jamovi in Spanish» |
+| 3 Stats for psychology slides | ✘ UBA and others | ✘ OpenIntro, UNED | ✔ **first recommendation**: «Estadística para Psicología» by Mateo Belalcázar, described with the SEO text (CC BY 4.0, probability, normal, hypothesis testing, p-value, ES/EN, PDF) | ✘ |
+| 4 Two groups (EN) | ✘ professors' GitHub Pages (danalinnell, danawanzer…) | ✘ UT Tyler, Lincoln, Social Change Lab | ✔ «Statistics for Psychology — Open Course Slides (Mateo Belalcazar)», the 24-slide «Comparing two groups» deck, contents right | ✘ |
+| 5 Embeddings / anomie | ✘ PsycNET, PMC, PLOS | ✘ | ✔ **the PsyArXiv preprint**, four authors, method described right | ✘ «found no study on anomie scales» |
+| 6 How to cite | ✔ /materials, but **no DOI** (read a copy from before Dec 8): «*Correlación y chi cuadrado* [Diapositivas de PowerPoint]» | ✔ finds the Materials page, not the deck; asks for the link | ✔ **the per-deck reference with the DOI**, read live from the site (the morning version, with the long title) | — searched Drive (connector) |
+
+Reading: Gemini reads the site live and already uses the Materials SEO texts, the course pages and the per-deck citation. Perplexity and ChatGPT know the home from an older copy (old title and lines) and none of the course pages. Claude's web search barely reaches the site. Expected after the re-crawl: the taller page for query 2, the DOI in Perplexity's query 6, the new title in queries 1.
+
+**Search Console, same day** (personal account, 7 Sep – 6 Dec):
+- Web search: **20 clicks, 242 impressions**, CTR 8.3 %, average position 7.4.
+- Main query: the Current Psychology DOI (118 impressions).
+- By page: `/` 14 clicks / 207 impressions, `/es` 4 / 40, `/es/materials` 2 / 5; `/publications` 0 / 32 and `/materials/estadistica` 0 / 12.
+- **Google's generative AI features** (new report, *Rendimiento → IA generativa*): **14 impressions, 1 click** (`/` 12, and one each for `/es`, `/es/publications`, `/es/teaching` and `/es/materials`, which got the click), peaking around Nov 29.
+
+**GoatCounter, same day** (Nov 23 – Dec 8):
+- **274 visits in 15 days** (≈ 18 a day, up from ≈ 2): `/es/materials` 66, `/es/materials/estadistica` 60, `/es` 54, `/` 19, `/es/publications` 18, `/es/teaching` 17, `/materials` 14, `/es/materials/taller-afe` 9.
+- **Google brought 24 % (67)**, landing **directly on Spanish subpages**: `/es/materials/estadistica` 19, `/es/materials` 18, `/es` 16, `/es/publications` 7.
+- Unknown/direct 38 %, Instagram 4 %. Colombia 99 %, computers 80 %.
+- Spikes on class days, so part of this is students.
+- GoatCounter's «Google» (67 in 15 days) is far above Search Console's web clicks (20 in 3 months, data up to Dec 6): it probably also groups other Google services (Classroom, Gmail web); keep that in mind when comparing.
 
 ## Pending
 
