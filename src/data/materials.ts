@@ -101,8 +101,8 @@ export const MATERIAL_DETAILS: Record<string, MaterialDetail> = {
       "CC BY 4.0",
     ],
     courseCitation: {
-      en: citation("2026", "Estadística: Diapositivas de clase", "Course slides", "10.5281/zenodo.24450377"),
-      es: citation("2026", "Estadística: Diapositivas de clase", "Diapositivas de curso", "10.5281/zenodo.24450377"),
+      en: citation("2026", "Estadística", "Course slides", "10.5281/zenodo.24450377"),
+      es: citation("2026", "Estadística", "Diapositivas de curso", "10.5281/zenodo.24450377"),
     },
   },
   "taller-afe": {
@@ -190,7 +190,7 @@ export type Unit = { numero: number; slug: string; es: string; en: string };
 export type Course = {
   tipo?: "curso" | "taller";
   nombre: string;
-  antetitulo?: string; // workshops: the name on the slide cover and in the Zenodo title («Taller de análisis factorial»)
+  antetitulo?: string; // workshops: the name on the slide cover («Taller de análisis factorial»)
   perfil: string; // course name as it appears in teaching.ts (empty for standalone workshops)
   dominio: number; // index of the teaching domain
   descripcion: { es: string; en: string };
@@ -302,13 +302,14 @@ export const deckRecord = (deck: ClassDeck): string | undefined => {
 };
 
 /** APA 7 reference of one deck, with its own DOI (Mateo, 2026-12-08: «el DOI debe ser por presentación»).
- *  The title is the one of its Zenodo record (`metadatos_presentacion` in diapositivas-web/herramientas/zenodo_admin.py),
- *  with a capital after the colon as APA asks. Null until the deck has a DOI */
+ *  The title is the deck's own title, as in its Zenodo record from version 2026-2.1 on (`titulo_registro` in
+ *  diapositivas-web/herramientas/zenodo_admin.py); the kind goes only in brackets (Mateo, 2026-12-08: the old
+ *  «Title: Diapositivas de clase (Course) [Diapositivas de clase]» repeated it). Null until the deck has a DOI */
 export function deckCitation(deck: ClassDeck, course: Course): { en: Citation; es: Citation } | null {
   const doi = deckDoi(deck);
   if (!doi) return null;
   const workshop = course.tipo === "taller";
-  const title = `${deck.titulo}: Diapositivas ${workshop ? "del taller" : "de clase"} (${course.antetitulo || course.nombre})`;
+  const title = deck.titulo;
   const year = deck.actualizada.slice(0, 4);
   return {
     en: citation(year, title, workshop ? "Workshop slides" : "Lecture slides", doi),
