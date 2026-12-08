@@ -15,12 +15,21 @@ const iconMap: Record<string, "trophy" | "money" | "medal"> = {
   medal: "medal",
 };
 
-function SkillItem({ children }: { children: React.ReactNode }) {
+/** Skills in one line, separated by dots. A skill never breaks across lines and a line never starts with a dot */
+function InlineSkills({ items }: { items: readonly string[] }) {
   return (
-    <li className="flex items-baseline gap-2 text-[13px] text-muted leading-relaxed">
-      <span className="w-1.5 h-1.5 rounded-full bg-accent/50 shrink-0 translate-y-[-1px]" />
-      {children}
-    </li>
+    <ul className="inline">
+      {items.map((item, i) => (
+        <li key={item} className="inline">
+          <span className="whitespace-nowrap">{item}</span>
+          {i < items.length - 1 && (
+            <>
+              <span aria-hidden="true" className="text-accent/60">{" ·"}</span>{" "}
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -50,6 +59,8 @@ export function AwardsSection() {
   );
 }
 
+/** Skills (2026-12-08): no grids of equal columns. Statistical Analysis is a ruled list, one row per subgroup
+ *  (its name on the left, the methods in a line); Tools & Methods is a short paragraph per group with its name run in */
 export function SkillsSection() {
   const statsGroup = skillGroups.find((g) => g.subgroups);
   const complementary = skillGroups.filter((g) => !g.subgroups);
@@ -66,20 +77,18 @@ export function SkillsSection() {
               <h3 className={subheading}>
                 <T en={statsGroup.categoryEn} es={statsGroup.categoryEs} />
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-8">
+              <dl className="divide-y divide-border/70">
                 {statsGroup.subgroups!.map((sub) => (
-                  <div key={sub.labelEn}>
-                    <h4 className="font-serif text-sm font-bold text-foreground mb-2">
+                  <div key={sub.labelEn} className="grid gap-x-8 gap-y-1 py-3.5 first:pt-0 sm:grid-cols-[13rem_1fr]">
+                    <dt className="font-serif text-[15px] font-bold leading-snug text-foreground">
                       <T en={sub.labelEn} es={sub.labelEs} />
-                    </h4>
-                    <ul className="space-y-1.5">
-                      {sub.items.map((item) => (
-                        <SkillItem key={item}>{item}</SkillItem>
-                      ))}
-                    </ul>
+                    </dt>
+                    <dd className="text-[13px] leading-relaxed text-muted">
+                      <InlineSkills items={sub.items} />
+                    </dd>
                   </div>
                 ))}
-              </div>
+              </dl>
             </section>
           </ScrollReveal>
         )}
@@ -89,17 +98,13 @@ export function SkillsSection() {
             <h3 className={subheading}>
               <T en="Tools & Methods" es="Herramientas y Métodos" />
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="space-y-3">
               {complementary.map((group) => (
-                <div key={group.categoryEn}>
-                  <h4 className="font-serif text-sm font-bold text-foreground mb-3">
+                <div key={group.categoryEn} className="text-[14px] leading-relaxed text-muted">
+                  <span className="mr-2 font-serif text-[15px] font-bold text-foreground">
                     <T en={group.categoryEn} es={group.categoryEs} />
-                  </h4>
-                  <ul className="space-y-1.5">
-                    {group.items?.map((item) => (
-                      <SkillItem key={item}>{item}</SkillItem>
-                    ))}
-                  </ul>
+                  </span>
+                  <InlineSkills items={group.items ?? []} />
                 </div>
               ))}
             </div>

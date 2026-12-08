@@ -12,8 +12,19 @@
   --color-accent-subtle: var(--accent-subtle);
   --color-green-rank: var(--green-rank);
   --color-ring: var(--ring);
-  --font-serif: var(--font-lora);
+  --font-serif: var(--font-newsreader);
   --font-sans: var(--font-inter);
+}
+
+/* Corner radii (2026-12-08): the shape says what a thing is, so components name a role, never a size.
+   - rounded-full (Tailwind's own): small one-line pieces you press, filter or read as a label
+     (buttons, filters, toggles, nav, chips, badges) and people and markers (photo, dots).
+   - rounded-caja: boxes that hold content (cards, panels, the citation box, Explore doors, Teaching nodes).
+   - rounded-imagen: slide thumbnails and course covers, like a printed slide.
+   Tailwind's md / lg / xl / 2xl are not used for corners any more. The Teaching SVG repeats --radius-caja in `rx`. */
+@theme {
+  --radius-caja: 0.25rem;
+  --radius-imagen: 0.125rem;
 }
 
 :root,

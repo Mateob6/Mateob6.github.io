@@ -158,7 +158,7 @@ export async function CourseView({ lang, curso }: { lang: Lang; curso: string })
             )}
           </p>
         </div>
-        <CourseCover course={c} className="curso-brillo order-1 rounded-xl border border-accent sm:order-2" />
+        <CourseCover course={c} className="curso-brillo order-1 rounded-imagen border border-accent sm:order-2" />
       </header>
 
       {!workshop && <UnitTrack slug={c.slug} units={c.course.unidades} counts={counts} />}

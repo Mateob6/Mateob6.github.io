@@ -59,7 +59,8 @@ Next:
 
 - **Framework**: Next.js 16 + React 19 + TypeScript
 - **Styling**: Tailwind CSS v4 via `@tailwindcss/postcss` (no tailwind.config — uses `@theme inline` in CSS)
-- **Fonts**: Lora (serif, headings/name) + Inter (sans, body) via `next/font/google`
+- **Fonts** (`lib/fonts.ts`, via `next/font/google`): **Newsreader** for titles (serif, variable with optical sizes: the browser picks the headline cut for big titles and a sturdier one for small headings) + **Inter** for body text and the interface. Newsreader replaced Lora on 2026-12-08 (a design review: «la tipografía de siempre»); it was chosen on a specimen of the site's own titles against Fraunces, Piazzolla, Alegreya, Bricolage Grotesque and Chivo. It is named once in `globals.css` (`--font-serif: var(--font-newsreader)`), so every `font-serif` uses it; the small uppercase labels (section eyebrows) stay in Inter
+- **Corner radii** (2026-12-08, same review: «las mismas esquinas redondeadas», 83 % of boxes ≥ 12 px): components name a **role**, never a size. `rounded-full` for small one-line pieces you press, filter or read as a label (buttons, filters, theme and language toggles, nav, chips, badges) and for people and markers; `rounded-caja` (4 px) for boxes that hold content (cards, panels, citation box, Explore doors, Teaching nodes); `rounded-imagen` (2 px) for slide thumbnails and course covers. Values in `@theme` in `globals.css` (`--radius-caja`, `--radius-imagen`); Tailwind's `rounded-md/lg/xl/2xl` are no longer used. The Teaching SVG repeats 4 in its node `rx`
 - **Icons**: Inline SVGs (no external icon library)
 - **Analytics**: GoatCounter only (`mateob6.goatcounter.com`, script in `components/layout/site-shell.tsx`). Since 2026-11-23 Spanish visits are counted under `/es/...` paths. `@vercel/analytics` was removed 2026-11-22. `count.js` only counts full page loads, so `GoatCounterTracker` (`components/layout/goatcounter-tracker.tsx`) calls `goatcounter.count()` on client-side route changes (since 2026-10-17)
 - **Deploy**: GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`)
@@ -74,7 +75,7 @@ npx serve out    # preview static build locally
 # or, without npx: cd out && python3 -m http.server 3001  → pages need the suffix: /publications.html
 ```
 
-- **Build needs the network**: `next build` fetches `cursos.json` and `clases.json` from `mateob6.github.io/diapositivas/` (and the fonts from Google Fonts). When the connection is flaky it fails with `ConnectTimeoutError` / «Failed to fetch Lora»; nothing is wrong with the code. Retry, or loop in the background until `curl` reaches the slides site and then build (2026-12-04).
+- **Build needs the network**: `next build` fetches `cursos.json` and `clases.json` from `mateob6.github.io/diapositivas/` (and the fonts from Google Fonts). When the connection is flaky it fails with `ConnectTimeoutError` / «Failed to fetch Newsreader»; nothing is wrong with the code. Retry, or loop in the background until `curl` reaches the slides site and then build (2026-12-04).
 - **Stale dev types**: after running `next dev`, removing a route (as `more.md/` on 2026-11-26) makes `next build` fail with `TS2307 … .next/dev/types/validator.ts`. The fix is `rm -rf .next/dev` (generated cache) and building again.
 - **Checking redirects and console errors**: a small Node script that starts headless Chrome with `--remote-debugging-port`, opens each URL over the DevTools WebSocket (Node ≥ 22 has `WebSocket`) and reads `location.href`, `<html lang>` and console errors. Used on 2026-11-26 for `/more`, `/es/more`, `/skills`, `/awards` and every page (script in the session scratchpad).
 
@@ -302,9 +303,10 @@ Code: `components/content/recognition.tsx` (`AwardsSection`, `SkillsSection`), u
 
 **Awards** (`#awards`, one anchor per award `#<year>-<slug>`): 5 `AwardCard`s. The newest, «Reconocimiento a la Docencia Destacada» (2026), is the PUJ Department of Social Sciences' recognition of May 20, 2026 for outstanding teaching evaluations in 2025 (invitation from Natalia Cadavid, found in the Javeriana Outlook on 2026-12-08); it is also in both CVs.
 
-**Skills** (`#skills`): editorial typography layout (no cards or chips). Two parts:
-1. **Statistical Analysis** (`#statistical-analysis`) — 2×2 grid of subgroups (Inference & Modeling, Psychometrics & Measurement, Simulation & Design, Exploration) with serif subheadings and dot-bulleted text lists
-2. **Tools & Methods** (`#tools-and-methods`) — 3-column grid (Computational, Languages & Frameworks, Platforms) with dot-bulleted text lists
+**Skills** (`#skills`): editorial typography layout (no cards or chips), and since 2026-12-08 **no equal grids** (design review: «grillas de tarjetas iguales»; before, a 2×2 grid and a 3-column grid of bulleted lists). Two parts with different rhythms:
+1. **Statistical Analysis** (`#statistical-analysis`) — a ruled list (`<dl>`), one row per subgroup (Inference & Modeling, Psychometrics & Measurement, Simulation & Design, Exploration): its serif name on the left (13rem column, above on phones) and the methods in one line separated by dots
+2. **Tools & Methods** (`#tools-and-methods`) — a short paragraph per group (Computational, Languages & Frameworks, Platforms) with its serif name run in, then the items separated by dots
+   `InlineSkills` in `recognition.tsx` keeps each skill on one line and never starts a line with a dot. The data (`skills.ts`) did not change
 
 **Old URLs**: `/more` → `/#awards`, `/es/more` → `/es#awards`, `/skills` → `/#skills`, `/awards` → `/#awards`. All four are stubs built with `views/moved.tsx` (`MovedView`, `movedMetadata`): `<meta httpEquiv="refresh">` (React 19 hoists it to `<head>`) + visible link, `noindex`, canonical to the home of their language. `redirect()` from `next/navigation` does NOT emit a meta refresh under `output: "export"` (it only works with client JS), so don't use it for this. `/more.md` and `/es/more.md` were removed (their content is in `index.md`). `recognitionSchema` was removed: the home `Person` already carries `award` and `knowsAbout` with every skill.
 

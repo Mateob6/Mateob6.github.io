@@ -5,7 +5,7 @@ import { Footer } from "@/components/layout/footer";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { GoatCounterTracker } from "@/components/layout/goatcounter-tracker";
 import { PanalFondo, PanalLuz } from "@/components/layout/panal";
-import { inter, lora } from "@/lib/fonts";
+import { inter, newsreader } from "@/lib/fonts";
 import type { Lang } from "@/lib/i18n";
 import { setLang } from "@/lib/lang-server";
 import { jsonLd } from "@/lib/schema";
@@ -22,7 +22,7 @@ const LANG_SCRIPT = `(function(){try{var p=localStorage.getItem('lang'),l=docume
 export function SiteShell({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   setLang(lang);
   return (
-    <html lang={lang} suppressHydrationWarning className={`${lora.variable} ${inter.variable} h-full antialiased`}>
+    <html lang={lang} suppressHydrationWarning className={`${newsreader.variable} ${inter.variable} h-full antialiased`}>
       <head>
         <script
           type="application/ld+json"

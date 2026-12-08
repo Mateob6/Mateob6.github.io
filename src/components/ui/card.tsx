@@ -8,7 +8,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 export function Card({ padding = true, className, ...props }: CardProps) {
   return (
     <div
-      className={cn("rounded-xl border border-border bg-surface", padding && "p-6", className)}
+      className={cn("rounded-caja border border-border bg-surface", padding && "p-6", className)}
       {...props}
     />
   );

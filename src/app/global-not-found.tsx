@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { inter, lora } from "@/lib/fonts";
+import { inter, newsreader } from "@/lib/fonts";
 import { NAV_LINKS } from "@/lib/nav";
 import "./globals.css";
 
@@ -20,7 +20,7 @@ const THEME_SCRIPT = `(function(){var t=localStorage.getItem('theme');if(t==='da
 
 export default function GlobalNotFound() {
   return (
-    <html lang="en" suppressHydrationWarning className={`${lora.variable} ${inter.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${newsreader.variable} ${inter.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SLASH_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

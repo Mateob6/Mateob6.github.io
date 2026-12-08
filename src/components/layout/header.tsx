@@ -45,7 +45,7 @@ export function Header({ lang }: { lang: Lang }) {
                 href={localePath(lang, link.href)}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                  "relative rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
                   isActive
                     ? "text-accent"
                     : "text-muted hover:text-foreground"

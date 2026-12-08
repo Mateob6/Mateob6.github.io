@@ -142,7 +142,7 @@ export function TeachingExplorer({
                     y={nodeY}
                     width={nodeW}
                     height={nodeH}
-                    rx={16}
+                    rx={4} // --radius-caja (globals.css)
                     fill={isActive ? "var(--accent-subtle)" : "var(--background)"}
                     stroke={isActive ? "var(--accent)" : "var(--border)"}
                     strokeWidth={isActive ? 2 : 1.5}
@@ -191,7 +191,7 @@ export function TeachingExplorer({
                   href={`#${domain.slug}`}
                   onClick={(e) => choose(e, i)}
                   aria-current={isActive ? "true" : undefined}
-                  className={`flex items-center justify-between gap-4 rounded-2xl border-[1.5px] px-4 py-3 transition-colors duration-300 ${
+                  className={`flex items-center justify-between gap-4 rounded-caja border-[1.5px] px-4 py-3 transition-colors duration-300 ${
                     isActive ? "border-accent bg-accent-subtle" : "border-border bg-background hover:border-accent"
                   }`}
                 >
@@ -270,7 +270,7 @@ export function TeachingExplorer({
                         )}
                       </td>
                       <td role="cell" className="py-1 sm:py-2.5 sm:pr-4">
-                        <span className={`inline-block px-1.5 py-px text-[10px] font-medium rounded-sm ${
+                        <span className={`inline-block px-1.5 py-px text-[10px] font-medium rounded-full ${
                           inst.level === "graduate"
                             ? "bg-accent/10 text-accent"
                             : "bg-amber-500/10 text-amber-700 dark:text-amber-400"

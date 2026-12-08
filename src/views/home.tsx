@@ -181,7 +181,7 @@ export function HomeView({ lang }: { lang: Lang }) {
               <Link
                 key={link.href}
                 href={href(link.href)}
-                className="rounded-xl border border-border bg-background p-4 text-center text-sm text-muted hover:text-accent hover:border-accent/30 transition-colors"
+                className="rounded-caja border border-border bg-background p-4 text-center text-sm text-muted hover:text-accent hover:border-accent/30 transition-colors"
               >
                 <T en={link.en} es={link.es} />
               </Link>
@@ -248,7 +248,7 @@ function ResearchLineCard({ line, index }: { line: ResearchLine; index: number }
     : { dot: "bg-emerald-600 dark:bg-emerald-400", top: "bg-emerald-500/20 group-hover:bg-emerald-500/50" };
 
   return (
-    <div className="group rounded-2xl border border-border bg-surface p-6 card-lift relative overflow-hidden">
+    <div className="group rounded-caja border border-border bg-surface p-6 card-lift relative overflow-hidden">
       <div className={`absolute top-0 left-0 right-0 h-[3px] ${accent.top} transition-colors`} />
       <div className="flex items-start gap-3">
         <div className={`mt-1.5 h-2.5 w-2.5 rounded-full ${accent.dot} shrink-0`} />

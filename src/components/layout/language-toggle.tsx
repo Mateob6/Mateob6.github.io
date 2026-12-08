@@ -26,7 +26,7 @@ export function LanguageToggle({ lang }: { lang: Lang }) {
       aria-label={next === "en" ? "English version" : "Versión en español"}
       title={next === "en" ? "English" : "Español"}
       // same look as the ghost Button it replaces
-      className="inline-flex h-9 min-h-[36px] items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
+      className="inline-flex h-9 min-h-[36px] items-center justify-center gap-2 rounded-full px-2 text-sm font-medium text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
     >
       {next === "en" ? "🇬🇧" : "🇪🇸"}
     </a>

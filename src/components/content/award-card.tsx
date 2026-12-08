@@ -30,7 +30,7 @@ const icons: Record<string, React.ReactNode> = {
 
 export function AwardCard({ id, titleEn, titleEs, institution, year, icon }: AwardCardProps) {
   return (
-    <div id={id} className="scroll-mt-24 flex items-start gap-4 rounded-xl border border-border bg-surface-raised p-4 card-lift badge-shimmer">
+    <div id={id} className="scroll-mt-24 flex items-start gap-4 rounded-caja border border-border bg-surface-raised p-4 card-lift badge-shimmer">
       <span className="mt-0.5 text-accent">{icons[icon]}</span>
       <div>
         <p className="text-sm font-medium text-foreground">

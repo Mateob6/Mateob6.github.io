@@ -210,7 +210,7 @@ export function MaterialsExplorer({ lang, sections }: { lang: Lang; sections: Ma
         ))}
 
         {!anyVisible && (
-          <div className="rounded-xl border border-dashed border-border bg-[color-mix(in_oklab,var(--background)_60%,var(--surface))] px-6 py-10 text-center space-y-3">
+          <div className="rounded-caja border border-dashed border-border bg-[color-mix(in_oklab,var(--background)_60%,var(--surface))] px-6 py-10 text-center space-y-3">
             <p className="text-sm text-muted">
               {pick(lang, "No materials match this filter.", "No hay materiales que coincidan con este filtro.")}
             </p>

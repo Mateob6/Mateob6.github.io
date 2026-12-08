@@ -108,7 +108,7 @@ export function CiteBox({
           <T en={label.en} es={label.es} />
         </p>
       )}
-      <div className="flex flex-col items-start gap-2 rounded-lg border border-border/70 bg-surface px-4 py-3 sm:flex-row sm:gap-3">
+      <div className="flex flex-col items-start gap-2 rounded-caja border border-border/70 bg-surface px-4 py-3 sm:flex-row sm:gap-3">
         <p className="min-w-0 flex-1 text-xs leading-relaxed text-foreground/90">
           <Reference c={c} />
         </p>
@@ -150,8 +150,8 @@ export function ClassRow({ deck, course }: { deck: ClassDeck; course: Course }) 
     <article id={deck.clase} className="group scroll-mt-20 flex flex-col gap-5 border-b border-border/40 py-5 last:border-b-0 sm:flex-row">
       <div className="shrink-0 sm:w-60">
         <T
-          en={<a href={verUrl(deck, true)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-accent/25" tabIndex={-1}><Thumb deck={deck} /></a>}
-          es={<a href={verUrl(deck, false)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-accent/25" tabIndex={-1}><Thumb deck={deck} /></a>}
+          en={<a href={verUrl(deck, true)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-imagen border border-accent/25" tabIndex={-1}><Thumb deck={deck} /></a>}
+          es={<a href={verUrl(deck, false)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-imagen border border-accent/25" tabIndex={-1}><Thumb deck={deck} /></a>}
         />
       </div>
       <div className="flex-1 space-y-2">
@@ -299,7 +299,7 @@ export function CourseCard({ course }: { course: MaterialsCourse }) {
     <Link
       href={href(`/materials/${course.slug}`)}
       data-curso={courseHue(course.slug)}
-      className="curso-card group card-lift flex flex-col overflow-hidden rounded-xl"
+      className="curso-card group card-lift flex flex-col overflow-hidden rounded-caja"
     >
       <CourseCover course={course} className="border-b border-accent/20" />
       <span className="flex flex-1 flex-col gap-2 p-5">
@@ -324,7 +324,7 @@ function SoonCard({ name, description, meta, hue }: { name: React.ReactNode; des
   return (
     <div
       data-curso={hue}
-      className={`flex flex-col overflow-hidden rounded-xl border border-dashed bg-[color-mix(in_oklab,var(--background)_60%,var(--surface))] ${hue ? "border-accent/30" : "border-border"}`}
+      className={`flex flex-col overflow-hidden rounded-caja border border-dashed bg-[color-mix(in_oklab,var(--background)_60%,var(--surface))] ${hue ? "border-accent/30" : "border-border"}`}
       aria-disabled="true"
     >
       {hue && <span aria-hidden="true" className="block h-1 bg-accent/35" />}
@@ -359,7 +359,7 @@ export function ComingSoonCard({ course }: { course: MaterialsCourse }) {
 /** A topic with nothing published yet: one dashed «Coming soon» strip across the grid */
 export function EmptyTopic() {
   return (
-    <p className="rounded-xl border border-dashed border-border bg-[color-mix(in_oklab,var(--background)_60%,var(--surface))] py-6 text-center text-[11px] font-medium uppercase tracking-wider text-muted">
+    <p className="rounded-caja border border-dashed border-border bg-[color-mix(in_oklab,var(--background)_60%,var(--surface))] py-6 text-center text-[11px] font-medium uppercase tracking-wider text-muted">
       <T en="Coming soon" es="Próximamente" />
     </p>
   );
@@ -384,7 +384,7 @@ export function RecentList({ items }: { items: { deck: ClassDeck; course: Materi
       {items.map(({ deck, course }) => (
         <li key={deck.ruta} data-curso={courseHue(course.slug)}>
           <a href={verUrl(deck, getLang() === "en")} target="_blank" rel="noopener noreferrer" className="group flex gap-3 sm:flex-col">
-            <span className="w-32 shrink-0 overflow-hidden rounded-md border border-accent/30 sm:w-full">
+            <span className="w-32 shrink-0 overflow-hidden rounded-imagen border border-accent/30 sm:w-full">
               <Thumb deck={deck} />
             </span>
             <span className="min-w-0">
