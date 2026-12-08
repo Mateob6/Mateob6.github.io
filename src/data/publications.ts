@@ -27,12 +27,12 @@ export const publications: Publication[] = [
     id: "gonzalez-cano-2026",
     language: "es",
     title: "Perfiles de motivación y compromiso en matemática, desempeño académico y perfiles de apoyo a la autonomía e instruccional",
-    authors: "González Cano, L.J., Uribe Guacas, I.J., **Belalcazar Correa, M.**, & Valencia Serrano, M.",
+    authors: "González Cano, L.J., Uribe Guscas, I.J., **Belalcazar Correa, M.**, & Valencia Serrano, M.",
     journal: "Revista CES Psicología",
     year: 2026,
     doi: "10.21615/cesp.7772",
     type: "article",
-    quartile: "Q3",
+    quartile: "Q4", // SCImago 2025 (Q3 until 2026-12-08)
   },
   {
     id: "cuervo-cuesta-2026",
