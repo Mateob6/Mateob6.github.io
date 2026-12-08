@@ -300,7 +300,7 @@ History: `/skills` and `/awards` were merged into one page, `/more`, on 2026-10-
 
 Code: `components/content/recognition.tsx` (`AwardsSection`, `SkillsSection`), used in `views/home.tsx` after Selected Publications and a `section-divider`, before the Explore panel. Same content and design as the old page, headings one level down: h2 «Awards & Grants» / «Premios y Becas» and «Skills» / «Habilidades» (`SectionHeader`, like the other home sections); h3 «Statistical Analysis» and «Tools & Methods» (serif, `border-b border-accent/15`); h4 for the subgroups. The old page's intro sentence was dropped (home sections have none).
 
-**Awards** (`#awards`, one anchor per award `#<year>-<slug>`): 4 `AwardCard`s.
+**Awards** (`#awards`, one anchor per award `#<year>-<slug>`): 5 `AwardCard`s. The newest, «Reconocimiento a la Docencia Destacada» (2026), is the PUJ Department of Social Sciences' recognition of May 20, 2026 for outstanding teaching evaluations in 2025 (invitation from Natalia Cadavid, found in the Javeriana Outlook on 2026-12-08); it is also in both CVs.
 
 **Skills** (`#skills`): editorial typography layout (no cards or chips). Two parts:
 1. **Statistical Analysis** (`#statistical-analysis`) — 2×2 grid of subgroups (Inference & Modeling, Psychometrics & Measurement, Simulation & Design, Exploration) with serif subheadings and dot-bulleted text lists
@@ -316,7 +316,7 @@ Code: `components/content/recognition.tsx` (`AwardsSection`, `SkillsSection`), u
 | Presentations | 10 (all from CV, merged into /publications) |
 | Teaching domains | 3 (Statistics 3, Methodology 4, Cognitive Dev. 5) |
 | Teaching courses | 12 unique, 17 instances across 3 universities (source: CV) |
-| Awards & Grants | 4 |
+| Awards & Grants | 5 |
 | Research Groups | 3 (Instituto CIDEAS + Minciencias A1 + A) — section on home page |
 | Education | 3 (PhD, MSc, BSc) |
 | Skills sections | 2 (Statistical Analysis with 4 subgroups; Tools & Methods with 3 groups) |

@@ -2,6 +2,13 @@ import type { Award } from "@/lib/types";
 
 export const awards: Award[] = [
   {
+    titleEn: "Outstanding Teaching Recognition",
+    titleEs: "Reconocimiento a la Docencia Destacada",
+    institution: "Pontificia Universidad Javeriana",
+    year: 2026,
+    icon: "trophy",
+  },
+  {
     titleEn: "Teaching Excellence Award",
     titleEs: "Premio de Excelencia Docente",
     institution: "Pontificia Universidad Javeriana",
