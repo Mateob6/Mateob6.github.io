@@ -304,15 +304,18 @@ export const deckRecord = (deck: ClassDeck): string | undefined => {
 /** APA 7 reference of one deck, with its own DOI (Mateo, 2026-12-08: «el DOI debe ser por presentación»).
  *  The title is the deck's own title, as in its Zenodo record from version 2026-2.1 on (`titulo_registro` in
  *  diapositivas-web/herramientas/zenodo_admin.py); the kind goes only in brackets (Mateo, 2026-12-08: the old
- *  «Title: Diapositivas de clase (Course) [Diapositivas de clase]» repeated it). Null until the deck has a DOI */
+ *  «Title: Diapositivas de clase (Course) [Diapositivas de clase]» repeated it). In English the bracket carries the
+ *  translated title too, as APA 7 asks for a non-English work: «*Correlación y chi cuadrado* [Correlation and chi-square;
+ *  Lecture slides]» (Mateo, 2026-12-08; the decks' final «How to cite» slide does the same). Null until the deck has a DOI */
 export function deckCitation(deck: ClassDeck, course: Course): { en: Citation; es: Citation } | null {
   const doi = deckDoi(deck);
   if (!doi) return null;
   const workshop = course.tipo === "taller";
   const title = deck.titulo;
   const year = deck.actualizada.slice(0, 4);
+  const kindEn = workshop ? "Workshop slides" : "Lecture slides";
   return {
-    en: citation(year, title, workshop ? "Workshop slides" : "Lecture slides", doi),
+    en: citation(year, title, deck.titulo_en && deck.titulo_en !== title ? `${deck.titulo_en}; ${kindEn}` : kindEn, doi),
     es: citation(year, title, workshop ? "Diapositivas de taller" : "Diapositivas de clase", doi),
   };
 }
