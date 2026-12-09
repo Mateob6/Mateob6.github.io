@@ -10,6 +10,7 @@ Private `sistema/` layer (gitignored) contains deep context about Mateo's full d
 
 Done on 2026-12-08 (all live):
 - **One DOI and one citation per deck** (Mateo: «el DOI debe ser por presentación»). Each class and workshop row on `/materials/<slug>` shows its Zenodo DOI in the meta line and a «Cómo citar» / «How to cite» box, always visible, with a «Copiar» / «Copy» button (`CopyCitation`, the only client piece). The course DOI became secondary: it only appears at the bottom, to cite the whole course. See «Materials → Zenodo archive» and «Per-deck citation».
+- **Design review** (three findings Mateo brought from an automated design audit, published the same day, commit `d25f06d`): titles in **Newsreader** instead of Lora, **corner radii by role** (round for what you press or filter, 4 px boxes, 2 px slide images) and **Skills without equal grids** (a ruled list and run-in paragraphs). See «Stack → Fonts / Corner radii» and «Awards & Skills». Decided by Claude on a before/after sheet, then published on Mateo's word («móntalo en web, reviso allá»): **he still has to look at it live**
 - **Clase 13 published on Zenodo** with Mateo's yes (`clase.py zenodo … --publicar`), so all four decks now have their own DOI.
 - **OG image**: night blue, the renamed research lines, and one image per language (`scripts/og-image.py`, see «SEO»).
 - **Both academic CVs** now list the **Current Psychology** article (it was missing from both) and the **preprint** in a new «Preprints» section. Author names were aligned with Crossref (Chagüendo, Jodar, Uribe **Guscas**; the site said «Guacas»), and CES Psicología is now **Q4** (SCImago 2025). The CVs were recompiled and copied to `public/cv/`.
@@ -91,6 +92,8 @@ Visual changes are decided with Mateo on a **comparison sheet**: headless Chrome
 - **Live site**: use URLs without a trailing slash (see «Pending») and add `?v=<timestamp>` to skip the CDN copy.
 - **Several captures at once**: run the Chrome commands one after another. Started in parallel (`&`), the dark-mode flags were ignored and the «dark» captures came out light (2026-12-04).
 - **zsh**: `set -- $p` does not split a string into words in zsh; use `${=p}` (a loop of captures silently did nothing because of this).
+- **Choosing a typeface** (2026-12-08): a local HTML specimen with the site's own titles (name, section title, card title, course name, deck title, a body paragraph) in each candidate, loaded from the Google Fonts CSS2 API (`family=Newsreader:opsz,wght@6..72,200..800` and the like, so optical sizes work), captured with `--screenshot` and `--timeout=6000`. Before loading one with `next/font`, check its axes in `node_modules/next/dist/compiled/@next/font/dist/google/font-data.json` (`axes: ["opsz"]` needs the weight left out)
+- **Before/after sections** (2026-12-08): one CDP script captures a selector's box (`getBoundingClientRect` + `scrollY`, 24 px margin) or the top N pixels, after growing the viewport to the page height, at `deviceScaleFactor: 2` with reduced motion and the light theme emulated (`Emulation.setEmulatedMedia`). Run it on the live site (`?v=<timestamp>`) for «before» and on `npx serve out -l 3001` for «after», then lay out the pairs with Pillow. In zsh, quote URLs with `?` or the glob fails (`no matches found`)
 - **Variants on the static build** (2026-12-04, course colors): a temporary inline `<script>` in the view sets `document.documentElement.dataset.v` from `?v=`, and temporary CSS rules under `html[data-v="a"]` … restyle hook classes; served with `npx serve out -l 3001` (clean URLs, so `/es/materials/estadistica?v=a` works). Remove the script, the rules and the hook classes before committing.
 
 ## Deployment
@@ -226,7 +229,7 @@ Further interests: distributional semantics, cognitive development and education
 
 Vocabulary (from the thesis): for what AI does with records, «representar», «posicionar», «configuración»; not «medir» an attribute. Before 2026-11-27 the lines were «Computational Approaches in Psychology» and «Applied Quantitative Methodology», ~80 words each.
 
-**Follow-ups done the same day** (Mateo: «go con todas»): the Materials topic is now «Ciencias Cognitivas» / «Cognitive Science» (`#cognitive-science`); home title «Cognitive Science & Quantitative Methods» / «Ciencias Cognitivas y Métodos Cuantitativos»; `SITE_DESCRIPTION`, keywords, photo alt, `knowsAbout` (+ «Artificial intelligence») and the llms.txt summary aligned; both academic CVs carry the same two lines + further interests (recompiled, copied to `public/cv/`). Not changed: the OG image still reads «Psychology · Psychometrics · Computational Methods».
+**Follow-ups done the same day** (Mateo: «go con todas»): the Materials topic is now «Ciencias Cognitivas» / «Cognitive Science» (`#cognitive-science`); home title «Cognitive Science & Quantitative Methods» / «Ciencias Cognitivas y Métodos Cuantitativos»; `SITE_DESCRIPTION`, keywords, photo alt, `knowsAbout` (+ «Artificial intelligence») and the llms.txt summary aligned; both academic CVs carry the same two lines + further interests (recompiled, copied to `public/cv/`). The OG image was redone on 2026-12-08 with the new lines (see «SEO»).
 
 ### Selected Publications
 
@@ -528,6 +531,7 @@ Reading: Gemini reads the site live and already uses the Materials SEO texts, th
   - **Posters and congress talks** go in their topic (`TALKS`, see «Topics beyond the teaching areas») when Mateo decides; each could also get a DOI on Zenodo (linked to the paper via `isSupplementTo`), with a «Slides» link on the matching entry in `/publications`
   - Filter before any DOI (permanent): no unpublished results, co-authors agree, no identifiable participant data, own or free figures, linked spreadsheets only as empty templates. Never Cancillería, consultorías, Univalle Contigo, Tenorio — **except teaching workshops such as the AFE workshop (Mateo, 2026-11-30)**. No exams, solutions or rubrics in use
   - Later: a short looping video of each class on hover
+- **Design review leftovers (2026-12-08)**: Mateo reviews the three changes live (Newsreader, radii, Skills). The radii finding also said «que no todo sea una tarjeta»: only Skills changed; **Awards (5 cards) and Research Groups (3 cards) are still card stacks**, offered and not decided. The OG image (`scripts/og-image.py`) is still drawn in Georgia, not Newsreader
 - `publications.ts` includes `quartile` field (Q1/Q4) — not displayed on site, available for future use. CES Psicología is Q4 in SCImago 2025 (was marked Q3 until 2026-12-08)
 - Published name forms (APA): Current Psychology and TCN "Belalcázar, M."; Frontiers and CES "Belalcázar Correa, M."; chapter and preprint "Belalcazar, M."
 - Teaching data source of truth: `cv/fuentes/academico.tex`. Sync when CV updates.
