@@ -201,6 +201,20 @@ export async function materialsMd(lang: Lang): Promise<string> {
         );
       }
     }
+    const tools = c.course.herramientas ?? [];
+    if (tools.length) out.push(`### ${pick(lang, "Tools", "Herramientas")}`, "");
+    for (const t of tools) {
+      const en = lang === "en" && t.titulo_en;
+      out.push(
+        `#### ${en ? t.titulo_en : t.titulo}`,
+        "",
+        en && t.resumen_en ? t.resumen_en : t.resumen,
+        "",
+        `- ${pick(lang, "Interactive tool (web" + (t.idiomas?.includes("en") ? "" : ", in Spanish") + ")", "Herramienta interactiva (web)")}: ${SLIDES_URL}${t.ruta}/`,
+        `- ${pick(lang, "updated", "actualizada")} ${t.actualizada}`,
+        ""
+      );
+    }
   }
   for (const t of TOPICS) {
     const talks = TALKS.filter((k) => k.tema === t.slug);

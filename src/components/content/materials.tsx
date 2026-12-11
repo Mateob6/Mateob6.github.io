@@ -15,6 +15,7 @@ import {
   type CourseHue,
   type MaterialsCourse,
   type Talk,
+  type Tool,
   type Unit,
 } from "@/data/materials";
 import { getLang, href } from "@/lib/lang-server";
@@ -400,15 +401,72 @@ export function RecentList({ items }: { items: { deck: ClassDeck; course: Materi
   );
 }
 
-/** The units of one course (course page): heading per unit and its classes; workshops render their session directly */
+/** One row per tool, like ClassRow but with a single «Open tool» button (no PDF, slide count or citation) */
+export function ToolRow({ tool }: { tool: Tool }) {
+  const url = `${abs(tool.ruta)}/`;
+  const u = formatUpdated(tool.actualizada);
+  const enIngles = tool.idiomas?.includes("en");
+  const boton = "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors bg-accent text-accent-foreground hover:opacity-90";
+  return (
+    <article id={tool.slug} className="group scroll-mt-20 flex flex-col gap-5 border-b border-border/40 py-5 last:border-b-0 sm:flex-row">
+      <div className="shrink-0 sm:w-60">
+        <a href={url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-imagen border border-accent/25" tabIndex={-1}>
+          <span className="relative block aspect-video overflow-hidden bg-surface">
+            <ThumbImages claro={tool.miniatura} oscuro={tool.miniatura_oscura} alt={`Herramienta ${tool.titulo}`} />
+          </span>
+        </a>
+      </div>
+      <div className="flex-1 space-y-2">
+        <h3 className="font-serif text-lg leading-snug text-foreground">
+          <T en={tool.titulo_en || tool.titulo} es={tool.titulo} />
+        </h3>
+        <p className="text-[13px] text-muted leading-relaxed">
+          <T en={tool.resumen_en || tool.resumen} es={tool.resumen} />
+        </p>
+        <p className="text-[11px] text-muted">
+          <T en={`Interactive tool${enIngles ? "" : " · In Spanish"} · Updated ${u.en}`} es={`Herramienta interactiva · Actualizada en ${u.es}`} />
+        </p>
+        <div className="pt-1">
+          <a href={url} target="_blank" rel="noopener noreferrer" className={boton}>
+            <T en="Open tool" es="Abrir herramienta" /> <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** The course tools, after the units (none: nothing) */
+function CourseTools({ course }: { course: MaterialsCourse }) {
+  const tools = course.course.herramientas ?? [];
+  if (tools.length === 0) return null;
+  return (
+    <section id={`${course.slug}-herramientas`} className="scroll-mt-20 space-y-4">
+      <h2 className="border-b border-accent/15 pb-3 text-xs font-semibold uppercase tracking-[0.15em] text-accent">
+        <T en="Tools" es="Herramientas" />
+      </h2>
+      <div>
+        {tools.map((t) => (
+          <ToolRow key={t.slug} tool={t} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** The units of one course (course page): heading per unit and its classes; workshops render their session directly.
+ *  The course tools, if any, close the list. */
 export function CourseUnits({ course }: { course: MaterialsCourse }) {
   if (isWorkshop(course)) {
     const decks = course.units.flatMap((u) => u.classes);
     return (
-      <div className="border-t border-border/40">
-        {decks.map((k) => (
-          <ClassRow key={k.ruta} deck={k} course={course.course} />
-        ))}
+      <div className="space-y-12">
+        <div className="border-t border-border/40">
+          {decks.map((k) => (
+            <ClassRow key={k.ruta} deck={k} course={course.course} />
+          ))}
+        </div>
+        <CourseTools course={course} />
       </div>
     );
   }
@@ -428,6 +486,7 @@ export function CourseUnits({ course }: { course: MaterialsCourse }) {
             </div>
           </section>
         ))}
+      <CourseTools course={course} />
     </div>
   );
 }

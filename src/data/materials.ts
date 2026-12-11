@@ -6,7 +6,9 @@
 
 import { teachingDomains } from "./teaching";
 
-export const SLIDES_URL = "https://mateob6.github.io/diapositivas/";
+// SLIDES_URL can point to a local copy of the slides repo to preview a change before publishing it
+// (for example `SLIDES_URL=http://localhost:8766/ npm run build`); the deploy never sets it.
+export const SLIDES_URL = process.env.SLIDES_URL || "https://mateob6.github.io/diapositivas/";
 
 /** Zenodo archive of each course: the concept DOI, which always resolves to the latest version
  *  (one version per semester with the class PDFs and the offline .html). Record of 2026-2: 10.5281/zenodo.24450378.
@@ -195,6 +197,23 @@ export type Course = {
   dominio: number; // index of the teaching domain
   descripcion: { es: string; en: string };
   unidades: Unit[];
+  herramientas?: Tool[]; // interactive tools of the course, listed after the units (since 2026-12-10)
+};
+
+/** An interactive tool of a course (since 2026-12-10, Mateo: «diapos tipo herramientas» at the end of the course):
+ *  a single page in the slides repo, written in cursos.json under its course and shown in a last «Herramientas»
+ *  section of the course page. No PDF, slide count or DOI. */
+export type Tool = {
+  slug: string; // anchor on the course page (/materials/<course>#<slug>)
+  ruta: string; // folder in the slides repo, e.g. estadistica/herramientas/interpretar-resultados
+  titulo: string;
+  titulo_en?: string;
+  resumen: string;
+  resumen_en?: string;
+  miniatura: string; // WebP 960 × 540, light
+  miniatura_oscura?: string; // same, dark
+  actualizada: string; // YYYY-MM-DD
+  idiomas?: ("es" | "en")[]; // languages of the tool itself; Spanish only unless it says "en"
 };
 
 export function isWorkshop(item: Course | MaterialsCourse): boolean {
